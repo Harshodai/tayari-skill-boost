@@ -82,8 +82,8 @@ func (a *LocalAuth) Register(ctx context.Context, email, password string) (*mode
 		return nil, fmt.Errorf("failed to create user: %w", err)
 	}
 
-	// Create profile within same transaction
-	_, err = tx.ExecContext(ctx, "INSERT INTO public.profiles (id, email) VALUES ($1, $2)", user.ID, user.Email)
+	// Create or update profile within same transaction
+	_, err = tx.ExecContext(ctx, "INSERT INTO public.profiles (id, email) VALUES ($1, $2) ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email", user.ID, user.Email)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create profile: %w", err)
 	}

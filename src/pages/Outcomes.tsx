@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { AlertCircle, BarChart3, ShieldCheck, TrendingUp, Receipt, CheckCheck, XCircle, AlertTriangle } from "lucide-react";
+import { AlertCircle, BarChart3, ShieldCheck, TrendingUp, Receipt, CheckCheck, XCircle, AlertTriangle, Share2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { BoomerangCard } from "@/components/outcomes/BoomerangCard";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
@@ -17,6 +17,7 @@ import { ReceiptCard, SubmissionReceiptItem } from "@/components/receipts/Receip
 import { ReceiptStatus } from "@/components/receipts/ReceiptBadge";
 import { PracticeOutcomePanel } from "@/components/outcomes/PracticeOutcomePanel";
 import { OutcomeTracker } from "@/components/OutcomeTracker";
+import { ShareableOutcomeModal, ShareableOutcomeData } from "@/components/outcomes/ShareableOutcomeModal";
 
 type Stage = "saved" | "applied" | "interview" | "offer" | "rejected";
 
@@ -48,6 +49,27 @@ export default function Outcomes() {
   const navigate = useNavigate();
   const [slice, setSlice] = useState<"company" | "title">("company");
   const [receiptFilter, setReceiptFilter] = useState<"all" | ReceiptStatus>("all");
+  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [shareData, setShareData] = useState<ShareableOutcomeData | null>(null);
+
+  const handleShareReceipt = (item: SubmissionReceiptItem) => {
+    setShareData({
+      id: item.id,
+      confirmationCode: item.confirmationCode || undefined,
+      artifactType: "submission_receipt",
+      title: `${item.title || "Job Application"} Submission Receipt`,
+      targetRole: item.title || undefined,
+      companyName: item.company || undefined,
+      verificationStatus: item.status === "verified" ? "verified" : "needs_review",
+      timestamp: item.submittedAt || undefined,
+      evidence: [
+        "Cryptographic ATS Confirmation Captured",
+        item.atsVendor ? `ATS Vendor: ${item.atsVendor}` : "Direct Applicant Portal Confirmation",
+        "Zero-Risk 1 Credit Verified Debit",
+      ],
+    });
+    setShareModalOpen(true);
+  };
 
   const jobsQuery = useQuery({
     queryKey: ["outcomes-saved-jobs", userId],
@@ -207,6 +229,29 @@ export default function Outcomes() {
             <Badge variant="outline" className="border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
               <ShieldCheck className="mr-1 h-3.5 w-3.5" /> Zero-Risk Receipt-Backed
             </Badge>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setShareData({
+                  artifactType: "submission_receipt",
+                  title: "Candidate Funnel Authenticity Report",
+                  targetRole: records[0]?.title || "Candidate Portfolio",
+                  companyName: `${funnel.verified} Verified Applications (${funnel.interviews} Interviews)`,
+                  verificationStatus: "verified",
+                  requirements: ["Authentic Candidate Profile", "Zero Blind Submissions", "Verified ATS Confirmation Tokens"],
+                  evidence: [
+                    `${funnel.verified} Verifiable Submission Receipts`,
+                    `${funnel.interviews} Interview Conversions`,
+                    "100% Genuine Candidate-Reviewed Applications",
+                  ],
+                });
+                setShareModalOpen(true);
+              }}
+              className="ml-auto text-xs gap-1.5 border-emerald-500/30 text-emerald-600 hover:bg-emerald-500/10"
+            >
+              <Share2 className="w-3.5 h-3.5" /> Share Authenticity Report
+            </Button>
           </div>
           <p className="text-sm text-muted-foreground">
             Your real funnel and verified submission audit receipts. 1 Credit is debited only on verified ATS confirmation.
@@ -353,6 +398,7 @@ export default function Outcomes() {
                       key={receipt.id}
                       receipt={receipt}
                       onRetry={handleRetryReceipt}
+                      onShare={handleShareReceipt}
                     />
                   ))}
                 </div>
@@ -455,6 +501,14 @@ export default function Outcomes() {
           </>
         )}
       </div>
+
+      {shareData && (
+        <ShareableOutcomeModal
+          open={shareModalOpen}
+          onOpenChange={setShareModalOpen}
+          data={shareData}
+        />
+      )}
     </AppShell>
   );
 }

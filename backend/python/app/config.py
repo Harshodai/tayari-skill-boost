@@ -29,6 +29,14 @@ class Settings(BaseSettings):
     llm_api_key: Optional[str] = Field(None, alias="LLM_API_KEY")
     llm_model: Optional[str] = Field(None, alias="LLM_MODEL")
     max_daily_llm_cost_usd: float = Field(0.50, alias="MAX_DAILY_LLM_COST_USD")
+    # Real pre-flight enforcement (llm_service.check_llm_daily_budget), not
+    # just the cost-USD figure above which only ever logs. Sized generously
+    # relative to autopilot's own 50_000-token pipeline-run estimate
+    # (automation_engine.DEFAULT_DAILY_LLM_TOKEN_BUDGET) since this cap
+    # covers a user's TOTAL llm_complete() usage across the whole day,
+    # autopilot runs included — a tight shared limit would make a single
+    # legitimate autopilot run trip the general cap on its own.
+    llm_daily_token_budget: int = Field(200_000, alias="LLM_DAILY_TOKEN_BUDGET")
     redis_url: str = Field("", alias="REDIS_URL")
     autonomous_submit_enabled: bool = Field(False, alias="AUTONOMOUS_SUBMIT_ENABLED")
     ai_internal_token: str = Field("", alias="AI_INTERNAL_TOKEN")
@@ -84,6 +92,17 @@ class Settings(BaseSettings):
                 # so that module imports and unit tests do not crash unexpectedly.
                 elif os.getenv("APP_ENV", "development").lower() not in ("production", "staging", "prod"):
                     values["JWT_SECRET"] = "development-fallback-secret-at-least-32-chars-long"
+            # docker-compose.yml passes every optional var as `${VAR:-}` —
+            # when unset in .env, the container receives the literal empty
+            # string, not an absent key. Pydantic then tries to parse "" as
+            # this field's declared int type and fails closed (live-verified:
+            # crashed the whole app at import time with `int_parsing` before
+            # this fix), instead of falling through to the field's own
+            # default the way every other blank-defaulted var here does
+            # (those are all `str`/`Optional[str]`, so "" parses fine).
+            for int_key in ("LLM_DAILY_TOKEN_BUDGET",):
+                if values.get(int_key) == "":
+                    values.pop(int_key)
         return values
 
 

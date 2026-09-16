@@ -59,7 +59,15 @@ func NewDB(dsn string, maxOpenConns, maxIdleConns int) (*DB, error) {
 // RunMigrations executes one-time database schema migrations during deployment.
 func (db *DB) RunMigrations(ctx context.Context) error {
 	migrations := []string{
-		"UPDATE applications SET stage = status WHERE stage IS NULL",
+		`DO $$
+		BEGIN
+			IF EXISTS (
+				SELECT 1 FROM information_schema.tables 
+				WHERE table_schema = 'public' AND table_name = 'applications'
+			) THEN
+				UPDATE applications SET stage = status WHERE stage IS NULL;
+			END IF;
+		END $$;`,
 	}
 	for _, m := range migrations {
 		if _, err := db.Conn.ExecContext(ctx, m); err != nil {

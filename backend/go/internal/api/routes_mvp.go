@@ -50,9 +50,9 @@ func (s *Server) handleGetProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var p models.Profile
-	query := `SELECT id, COALESCE(full_name, ''), COALESCE(avatar_url, ''), COALESCE(email, ''), COALESCE(headline, ''), COALESCE(summary, ''), skills, desired_roles, locations, COALESCE(experience_years, 0), COALESCE(open_to_remote, true), links, created_at, updated_at, COALESCE(transition_type, ''), COALESCE(current_title, ''), COALESCE(target_level, ''), COALESCE(current_industry, ''), COALESCE(target_industry, ''), COALESCE(transferable_skills, '{}') FROM profiles WHERE id=$1`
+	query := `SELECT id, COALESCE(full_name, ''), COALESCE(avatar_url, ''), COALESCE(email, ''), COALESCE(headline, ''), COALESCE(summary, ''), skills, desired_roles, locations, COALESCE(experience_years, 0), COALESCE(open_to_remote, true), links, created_at, updated_at, COALESCE(transition_type, ''), COALESCE(current_title, ''), COALESCE(target_level, ''), COALESCE(current_industry, ''), COALESCE(target_industry, ''), COALESCE(transferable_skills, '{}'), COALESCE(target_role, ''), COALESCE(target_seniority, ''), COALESCE(target_geography, '') FROM profiles WHERE id=$1`
 	err := s.DB.Conn.QueryRowContext(r.Context(), query, user.ID).Scan(
-		&p.ID, &p.FullName, &p.AvatarURL, &p.Email, &p.Headline, &p.Summary, &p.Skills, &p.DesiredRoles, &p.Locations, &p.ExperienceYears, &p.OpenToRemote, &p.Links, &p.CreatedAt, &p.UpdatedAt, &p.TransitionType, &p.CurrentTitle, &p.TargetLevel, &p.CurrentIndustry, &p.TargetIndustry, &p.TransferableSkills,
+		&p.ID, &p.FullName, &p.AvatarURL, &p.Email, &p.Headline, &p.Summary, &p.Skills, &p.DesiredRoles, &p.Locations, &p.ExperienceYears, &p.OpenToRemote, &p.Links, &p.CreatedAt, &p.UpdatedAt, &p.TransitionType, &p.CurrentTitle, &p.TargetLevel, &p.CurrentIndustry, &p.TargetIndustry, &p.TransferableSkills, &p.TargetRole, &p.TargetSeniority, &p.TargetGeography,
 	)
 	if err != nil {
 		p.ID = user.ID
@@ -76,6 +76,9 @@ func (s *Server) handleGetProfile(w http.ResponseWriter, r *http.Request) {
 			"current_industry":    "",
 			"target_industry":     "",
 			"transferable_skills": []string{},
+			"target_role":         "",
+			"target_seniority":    "",
+			"target_geography":    "",
 		})
 		return
 	}
@@ -100,6 +103,9 @@ func (s *Server) handleGetProfile(w http.ResponseWriter, r *http.Request) {
 		"current_industry":    p.CurrentIndustry,
 		"target_industry":     p.TargetIndustry,
 		"transferable_skills": p.TransferableSkills,
+		"target_role":         p.TargetRole,
+		"target_seniority":    p.TargetSeniority,
+		"target_geography":    p.TargetGeography,
 	})
 }
 
@@ -115,8 +121,8 @@ func (s *Server) handleUpdateProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	query := `
-		INSERT INTO profiles (id, full_name, avatar_url, email, headline, summary, skills, desired_roles, locations, experience_years, open_to_remote, links, transition_type, current_title, target_level, current_industry, target_industry, transferable_skills, created_at, updated_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, NOW(), NOW())
+		INSERT INTO profiles (id, full_name, avatar_url, email, headline, summary, skills, desired_roles, locations, experience_years, open_to_remote, links, transition_type, current_title, target_level, current_industry, target_industry, transferable_skills, target_role, target_seniority, target_geography, created_at, updated_at)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, NOW(), NOW())
 		ON CONFLICT (id) DO UPDATE SET
 			full_name = EXCLUDED.full_name,
 			avatar_url = EXCLUDED.avatar_url,
@@ -134,7 +140,10 @@ func (s *Server) handleUpdateProfile(w http.ResponseWriter, r *http.Request) {
 			target_level = EXCLUDED.target_level,
 			current_industry = EXCLUDED.current_industry,
 			target_industry = EXCLUDED.target_industry,
-			transferable_skills = EXCLUDED.transferable_skills,
+				transferable_skills = EXCLUDED.transferable_skills,
+				target_role = EXCLUDED.target_role,
+				target_seniority = EXCLUDED.target_seniority,
+				target_geography = EXCLUDED.target_geography,
 			updated_at = NOW()
 		RETURNING updated_at
 	`
@@ -146,7 +155,7 @@ func (s *Server) handleUpdateProfile(w http.ResponseWriter, r *http.Request) {
 		transitionType = req.TransitionType
 	}
 	var updatedAt time.Time
-	err := s.DB.Conn.QueryRowContext(r.Context(), query, user.ID, req.FullName, req.AvatarURL, user.Email, req.Headline, req.Summary, req.Skills, req.DesiredRoles, req.Locations, req.ExperienceYears, req.OpenToRemote, req.Links, transitionType, req.CurrentTitle, req.TargetLevel, req.CurrentIndustry, req.TargetIndustry, req.TransferableSkills).Scan(&updatedAt)
+	err := s.DB.Conn.QueryRowContext(r.Context(), query, user.ID, req.FullName, req.AvatarURL, user.Email, req.Headline, req.Summary, req.Skills, req.DesiredRoles, req.Locations, req.ExperienceYears, req.OpenToRemote, req.Links, transitionType, req.CurrentTitle, req.TargetLevel, req.CurrentIndustry, req.TargetIndustry, req.TransferableSkills, req.TargetRole, req.TargetSeniority, req.TargetGeography).Scan(&updatedAt)
 	if err != nil {
 		slog.Error("handleUpdateProfile: failed to upsert profile", "error", err)
 		s.respondError(w, http.StatusInternalServerError, "Failed to update profile")

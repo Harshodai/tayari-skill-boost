@@ -99,7 +99,7 @@ from app.services.circuit_breaker import circuit_breaker
 from app.guardrails import PipelineGate
 from app.telemetry import stage_complete, stage_fail
 from app.telemetry.product_events import ProductEventError, record_product_event
-from app.services.llm_service import active_engine, llm_complete, llm_json, LLMNotConfiguredError
+from app.services.llm_service import active_engine, llm_complete, llm_json, LLMNotConfiguredError, LLMBudgetExceededError
 from app.services.communication import CommunicationGenerator
 from app.services.interview_ai import InterviewPrepGenerator
 from app.services.knowledge_graph import KnowledgeGraphExtractor
@@ -204,6 +204,19 @@ app.add_middleware(InternalGatewayMiddleware)
 # Emit one structured JSON event per request and propagate X-Request-ID (outermost).
 app.add_middleware(RequestTelemetryMiddleware)
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+
+@app.exception_handler(LLMBudgetExceededError)
+async def _llm_budget_exceeded_handler(request: Request, exc: LLMBudgetExceededError):
+    # Global handler rather than a per-endpoint try/except: llm_complete()
+    # is called from dozens of route files, and this way every one of them
+    # gets a real 429 automatically instead of an unhandled 500 falling
+    # through to global_exception_handler below.
+    return JSONResponse(
+        status_code=429,
+        content={"error": "llm_daily_budget_exceeded", "detail": str(exc)},
+        headers={"Retry-After": "3600"},
+    )
 
 
 @app.exception_handler(Exception)

@@ -50,7 +50,7 @@ func LoadConfig() *Config {
 	return &Config{
 		Environment:        strings.ToLower(strings.TrimSpace(getEnv("APP_ENV", "development"))),
 		Port:               getEnv("PORT", "8080"),
-		AllowedOrigins:     parseAllowedOrigins(getEnv("ALLOWED_ORIGINS", "http://localhost:5173")),
+		AllowedOrigins:     parseAllowedOrigins(getEnv("ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")),
 		CORSAllowedOrigins: parseAllowedOrigins(getEnv("CORS_ALLOWED_ORIGINS", "")),
 		DatabaseURL:        getEnv("DATABASE_URL", ""),
 		// ponytail: hardcoded at 10/5 previously with a comment calling the

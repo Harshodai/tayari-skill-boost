@@ -336,6 +336,8 @@ services:
       - ./volumes/db/init/79-20260815_secure_task_control_plane.sql:/docker-entrypoint-initdb.d/migrations/zz-79-20260815_secure_task_control_plane.sql:Z
       - ./volumes/db/init/80-20260911_substack_watched_publications.sql:/docker-entrypoint-initdb.d/migrations/zz-80-20260911_substack_watched_publications.sql:Z
       - ./volumes/db/init/81-20260912_01_saga_journal.sql:/docker-entrypoint-initdb.d/migrations/zz-81-20260912_01_saga_journal.sql:Z
+      - ./volumes/db/init/82-20260912_browser_agent_run_type.sql:/docker-entrypoint-initdb.d/migrations/zz-82-20260912_browser_agent_run_type.sql:Z
+      - ./volumes/db/init/83-20260915_01_candidate_learning_loop.sql:/docker-entrypoint-initdb.d/migrations/zz-83-20260915_01_candidate_learning_loop.sql:Z
       - db-config:/etc/postgresql-custom
     healthcheck:
       test:

@@ -18,6 +18,7 @@ class LiveCopilotRequest(BaseModel):
     company_name: Optional[str] = Field(default=None)
     candidate_resume_summary: Optional[str] = Field(default=None)
     target_skills: List[str] = Field(default_factory=list)
+    session_id: Optional[str] = Field(default=None, description="Interview session ID for 3-tier progressive context tracking")
 
     def model_post_init(self, __context: Any) -> None:
         if self.question and not self.interviewer_transcript:
@@ -34,12 +35,23 @@ class LiveCopilotResponse(BaseModel):
 async def generate_live_copilot_hints(req: LiveCopilotRequest) -> LiveCopilotResponse:
     """
     Generate instant <3-second candidate response hints for live interview stream.
+    Utilizes 3-tier progressive context disclosure when session_id is provided.
     """
+    from app.services.live_interview_context import default_interview_context_manager
+
+    prog_context = ""
+    if req.session_id:
+        prog_context = default_interview_context_manager.build_progressive_context(
+            req.session_id, req.interviewer_transcript
+        )
+
+    context_prompt = f"\n\nProgressive Interview Context:\n{prog_context}" if prog_context else ""
+
     prompt = (
         f"You are a real-time live interview copilot assisting a candidate interviewing for {req.job_title} at {req.company_name or 'a tech company'}.\n"
         f"Interviewer just asked: \"{req.interviewer_transcript}\"\n\n"
         f"Candidate Resume Highlights: {req.candidate_resume_summary or 'Experienced software engineer with track record of high scalability and performance'}.\n"
-        f"Target Skills: {', '.join(req.target_skills[:5]) if req.target_skills else 'Python, Go, System Design, SQL'}.\n\n"
+        f"Target Skills: {', '.join(req.target_skills[:5]) if req.target_skills else 'Python, Go, System Design, SQL'}.{context_prompt}\n\n"
         f"Provide an immediate concise guidance JSON object with format:\n"
         f"{{\n"
         f'  "detected_question_type": "Behavioral" | "Technical" | "System Design",\n'
@@ -65,7 +77,7 @@ async def generate_live_copilot_hints(req: LiveCopilotRequest) -> LiveCopilotRes
     if clean_json.endswith("```"):
         clean_json = clean_json[:-3]
     data = json.loads(clean_json.strip())
-    return LiveCopilotResponse(
+    response = LiveCopilotResponse(
         detected_question_type=data.get("detected_question_type", "General"),
         instant_hints=data.get("instant_hints", ["Focus on clear impact", "Mention specific technologies used"]),
         star_framework=data.get("star_framework", {
@@ -76,6 +88,16 @@ async def generate_live_copilot_hints(req: LiveCopilotRequest) -> LiveCopilotRes
         }),
         suggested_metrics=data.get("suggested_metrics", ["Improved system throughput", "Delivered on schedule"])
     )
+    if req.session_id:
+        default_interview_context_manager.record_turn(
+            session_id=req.session_id,
+            question=req.interviewer_transcript,
+            question_type=response.detected_question_type,
+            instant_hints=response.instant_hints,
+            star_framework=response.star_framework,
+            suggested_metrics=response.suggested_metrics,
+        )
+    return response
 
 
 class CopilotHintRequest(BaseModel):
@@ -137,13 +159,22 @@ async def stream_live_copilot_hints(req: LiveCopilotRequest):
     Yields dicts: {"type": "question_type"|"hints"|"star"|"metrics"|"done"|"error"}.
     LLMNotConfiguredError propagates as an error event — never canned output.
     """
-    from app.services.llm_service import LLMNotConfiguredError
+    from app.services.llm_service import LLMBudgetExceededError, LLMNotConfiguredError
+    from app.services.live_interview_context import default_interview_context_manager
+
+    prog_context = ""
+    if req.session_id:
+        prog_context = default_interview_context_manager.build_progressive_context(
+            req.session_id, req.interviewer_transcript
+        )
+
+    context_prompt = f"\n\nProgressive Interview Context:\n{prog_context}" if prog_context else ""
 
     prompt = (
         f"You are a real-time live interview copilot assisting a candidate interviewing for {req.job_title} at {req.company_name or 'a tech company'}.\n"
         f"Interviewer just asked: \"{req.interviewer_transcript}\"\n\n"
         f"Candidate Resume Highlights: {req.candidate_resume_summary or 'Experienced software engineer with track record of high scalability and performance'}.\n"
-        f"Target Skills: {', '.join(req.target_skills[:5]) if req.target_skills else 'Python, Go, System Design, SQL'}.\n\n"
+        f"Target Skills: {', '.join(req.target_skills[:5]) if req.target_skills else 'Python, Go, System Design, SQL'}.{context_prompt}\n\n"
         f"Provide an immediate concise guidance JSON object with format:\n"
         f"{{\n"
         f'  "detected_question_type": "Behavioral" | "Technical" | "System Design",\n'
@@ -157,6 +188,9 @@ async def stream_live_copilot_hints(req: LiveCopilotRequest):
         raw_res = await llm_complete(system_message="You are a fast live interview assistant. Output valid JSON only.", user_message=prompt)
     except LLMNotConfiguredError as exc:
         yield {"type": "error", "error": "ai_service_unavailable", "message": "LLM not configured"}
+        return
+    except LLMBudgetExceededError as exc:
+        yield {"type": "error", "error": "llm_daily_budget_exceeded", "message": str(exc)}
         return
     except Exception as exc:
         yield {"type": "error", "error": "copilot_failed", "message": str(exc)}
@@ -174,8 +208,23 @@ async def stream_live_copilot_hints(req: LiveCopilotRequest):
         yield {"type": "error", "error": "llm_output_invalid", "message": str(exc)}
         return
 
-    yield {"type": "question_type", "value": data.get("detected_question_type", "General")}
-    yield {"type": "hints", "value": data.get("instant_hints", [])}
-    yield {"type": "star", "value": data.get("star_framework", {})}
-    yield {"type": "metrics", "value": data.get("suggested_metrics", [])}
+    q_type = data.get("detected_question_type", "General")
+    hints = data.get("instant_hints", [])
+    star = data.get("star_framework", {})
+    metrics = data.get("suggested_metrics", [])
+
+    if req.session_id:
+        default_interview_context_manager.record_turn(
+            session_id=req.session_id,
+            question=req.interviewer_transcript,
+            question_type=q_type,
+            instant_hints=hints,
+            star_framework=star,
+            suggested_metrics=metrics,
+        )
+
+    yield {"type": "question_type", "value": q_type}
+    yield {"type": "hints", "value": hints}
+    yield {"type": "star", "value": star}
+    yield {"type": "metrics", "value": metrics}
     yield {"type": "done"}

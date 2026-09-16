@@ -163,12 +163,113 @@ async def run_bounded_swarm(
     return list(await asyncio.gather(*(one(step) for step in materialized)))
 
 
+# ---------------------------------------------------------------------------
+# LatencyTracker — P99 sliding window for load-shedding (Chapter 2, §3.3.1)
+# ---------------------------------------------------------------------------
+
+import threading
+from collections import deque
+
+
+class LatencyTracker:
+    """Sliding-window P99 latency calculator for LLM call durations.
+
+    Maintains the last `window_size` latency samples (in milliseconds) and
+    exposes p99_ms() for the load-shedding decision in choose_tier_with_shedding().
+
+    ponytail: threading.Lock rather than asyncio.Lock because record() is called
+    from llm_complete() which runs inside an async event loop but the P99 query
+    is also used from synchronous routing paths.  The lock is held only for O(1)
+    deque operations — no blocking I/O — so this is safe on the event loop.
+    """
+
+    def __init__(self, window_size: int = 200) -> None:
+        self._window_size = window_size
+        self._samples: deque[float] = deque(maxlen=window_size)
+        self._lock = threading.Lock()
+
+    def record(self, duration_ms: float) -> None:
+        """Record a new latency sample (call after every llm_complete())."""
+        with self._lock:
+            self._samples.append(duration_ms)
+
+    def p99_ms(self) -> float:
+        """Return the P99 latency in milliseconds, or 0.0 if no samples."""
+        with self._lock:
+            if not self._samples:
+                return 0.0
+            sorted_samples = sorted(self._samples)
+            idx = max(0, int(len(sorted_samples) * 0.99) - 1)
+            return sorted_samples[idx]
+
+    def sample_count(self) -> int:
+        with self._lock:
+            return len(self._samples)
+
+
+# Module-level singleton updated by llm_service.llm_complete() after each call
+_global_latency_tracker = LatencyTracker()
+
+
+def get_latency_tracker() -> LatencyTracker:
+    """Return the module-level latency tracker singleton."""
+    return _global_latency_tracker
+
+
+def choose_tier_with_shedding(
+    tier: str | None = None,
+    task_kind: str | None = None,
+    latency_tracker: LatencyTracker | None = None,
+    p99_shed_threshold_ms: float = 2000.0,
+) -> RoutingDecision:
+    """choose_tier() extended with P99-latency-based load-shedding.
+
+    If the current P99 latency exceeds p99_shed_threshold_ms AND the resolved
+    tier is 'smart' or 'deep', automatically downgrade to 'fast' to shed load
+    from the expensive provider tier.
+
+    ponytail: load-shedding is intentionally conservative — only 'smart' and
+    'deep' tiers are shed.  'cheap' and 'fast' are already the fallback; shedding
+    them further would risk silent quality degradation on critical paths.
+    """
+    decision = choose_tier(tier=tier, task_kind=task_kind)
+    tracker = latency_tracker or _global_latency_tracker
+
+    if decision.resolved_tier in ("smart", "deep"):
+        current_p99 = tracker.p99_ms()
+        if current_p99 > p99_shed_threshold_ms and tracker.sample_count() >= 20:
+            # ponytail: require at least 20 samples before shedding to avoid
+            # false positives during cold start (first few requests may be slow
+            # due to JIT warm-up and TCP connection establishment).
+            original_tier = decision.resolved_tier
+            shed_decision = RoutingDecision(
+                requested_tier=decision.requested_tier,
+                resolved_tier="fast",
+                task_kind=decision.task_kind,
+                rationale=(
+                    f"load_shed: P99={current_p99:.0f}ms > {p99_shed_threshold_ms:.0f}ms "
+                    f"(n={tracker.sample_count()}); downgraded from {original_tier}"
+                ),
+            )
+            import logging as _logging
+            _logging.getLogger(__name__).warning(
+                "ai_orchestration: load-shedding %s→fast P99=%.0fms threshold=%.0fms",
+                original_tier, current_p99, p99_shed_threshold_ms,
+            )
+            return shed_decision
+
+    return decision
+
+
 __all__ = [
+    "LatencyTracker",
     "RoutingDecision",
     "SUPPORTED_TIERS",
     "SwarmOutcome",
     "SwarmStep",
     "choose_tier",
+    "choose_tier_with_shedding",
+    "get_latency_tracker",
     "normalize_tier",
     "run_bounded_swarm",
 ]

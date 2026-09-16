@@ -46,6 +46,7 @@ class OperationBudget:
         self.rules = rules or DEFAULT_RULES
         self.max_keys = max(100, max_keys)
         self._events: OrderedDict[tuple[str, str], list[float]] = OrderedDict()
+        self._amount_totals: OrderedDict[tuple[str, str, int], int] = OrderedDict()
         self._lock = asyncio.Lock()
         self._redis = redis_client
         if self._redis is None and redis_url:
@@ -63,6 +64,18 @@ class OperationBudget:
         )
 
     async def consume(self, operation: str, identity: str, now: float | None = None) -> bool:
+        return await self.consume_amount(operation, identity, 1, now=now)
+
+    async def consume_amount(
+        self, operation: str, identity: str, amount: int, now: float | None = None
+    ) -> bool:
+        """Consume `amount` units against `operation`'s rule for `identity`.
+
+        `consume()` is the amount=1 case (request-count quotas like
+        ai_generation's 20/60s). This general form also backs variable-size
+        consumption — e.g. a token budget where one LLM call can consume
+        hundreds or thousands of units at once, not just one request.
+        """
         rule = self.rules.get(operation)
         if rule is None:
             return True
@@ -74,7 +87,7 @@ class OperationBudget:
             key = f"tayari:op-budget:{operation}:{identity}:{bucket}"
             try:
                 pipe = self._redis.pipeline(transaction=True)
-                pipe.incr(key)
+                pipe.incrby(key, amount)
                 pipe.expire(key, rule.window_seconds + 1)
                 count, _ = await pipe.execute()
                 return int(count) <= rule.limit
@@ -82,18 +95,39 @@ class OperationBudget:
                 if self.fail_closed:
                     raise OperationBudgetUnavailable("Redis quota backend unavailable") from exc
 
-        key = (operation, identity)
-        async with self._lock:
-            events = self._events.setdefault(key, [])
-            cutoff = current - rule.window_seconds
-            events[:] = [stamp for stamp in events if stamp > cutoff]
-            if len(events) >= rule.limit:
+        if amount == 1:
+            # Original sliding-window fallback, unchanged, for request-count
+            # quotas (ai_generation, browser_automation, ...) already relying
+            # on this exact eviction behavior.
+            key = (operation, identity)
+            async with self._lock:
+                events = self._events.setdefault(key, [])
+                cutoff = current - rule.window_seconds
+                events[:] = [stamp for stamp in events if stamp > cutoff]
+                if len(events) >= rule.limit:
+                    self._events.move_to_end(key)
+                    return False
+                events.append(current)
                 self._events.move_to_end(key)
+                while len(self._events) > self.max_keys:
+                    self._events.popitem(last=False)
+                return True
+
+        # Variable-amount fallback (e.g. a token budget where one call can
+        # consume thousands of units): a per-fixed-window running total,
+        # matching the Redis path's own bucketing, rather than one list entry
+        # per unit — appending `amount` timestamps for a multi-thousand-token
+        # call would be both wasteful and pointless, since token consumption
+        # has no per-unit expiry semantics worth a sliding window for.
+        bucket_key = (operation, identity, int(current // rule.window_seconds))
+        async with self._lock:
+            used = self._amount_totals.get(bucket_key, 0)
+            if used + amount > rule.limit:
                 return False
-            events.append(current)
-            self._events.move_to_end(key)
-            while len(self._events) > self.max_keys:
-                self._events.popitem(last=False)
+            self._amount_totals[bucket_key] = used + amount
+            self._amount_totals.move_to_end(bucket_key)
+            while len(self._amount_totals) > self.max_keys:
+                self._amount_totals.popitem(last=False)
             return True
 
 

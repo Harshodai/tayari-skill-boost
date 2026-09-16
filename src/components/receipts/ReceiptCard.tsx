@@ -23,7 +23,7 @@ interface ReceiptCardProps {
   className?: string;
 }
 
-export function ReceiptCard({ receipt, onRetry, className }: ReceiptCardProps) {
+export function ReceiptCard({ receipt, onRetry, onShare, className }: ReceiptCardProps & { onShare?: (receipt: SubmissionReceiptItem) => void }) {
   const formattedDate = receipt.submittedAt
     ? new Date(receipt.submittedAt).toLocaleString(undefined, {
         month: "short",
@@ -108,6 +108,17 @@ export function ReceiptCard({ receipt, onRetry, className }: ReceiptCardProps) {
         </div>
 
         <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+          {receipt.status === "verified" && onShare && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => onShare(receipt)}
+              className="border-emerald-500/30 text-emerald-600 hover:bg-emerald-500/10 text-xs"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 mr-1" /> Share Artifact
+            </Button>
+          )}
+
           {receipt.status === "failed" && onRetry && (
             <Button
               size="sm"

@@ -25,6 +25,7 @@ import {
   AlertTriangle,
   FileText,
   ExternalLink,
+  ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -35,8 +36,9 @@ import {
   listApplications,
   downloadApplicationResume,
   deleteApplication,
-  listResumes,
-  getResume,
+	  listResumes,
+	  getResume,
+	  getProfile,
   apiFetch,
   isBackendUnavailable,
 } from "@/api";
@@ -53,6 +55,7 @@ const AutoPilot = () => {
   const [location, setLocation] = useState("");
   const [maxJobs, setMaxJobs] = useState(5);
   const [tailorPerJob, setTailorPerJob] = useState(true);
+  const [humanReviewConfirmed, setHumanReviewConfirmed] = useState(false);
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
   const [runError, setRunError] = useState<string | null>(null);
   const queryClient = useQueryClient();
@@ -89,7 +92,9 @@ const AutoPilot = () => {
     queryFn: () => getResume(resumes[0].id),
     enabled: resumes.length > 0,
   });
-  const resumeText = firstResume?.original_text || "";
+	const resumeText = firstResume?.original_text || "";
+	const { data: profile } = useQuery({ queryKey: ["profile"], queryFn: getProfile });
+	const focusedTargetReady = Boolean(profile?.target_role && profile?.target_seniority && profile?.target_geography);
 
   const { data: runs = [], isLoading: runsLoading, error: runsError } = useQuery({
     queryKey: ["autopilot-runs"],
@@ -143,11 +148,26 @@ const AutoPilot = () => {
       setRunError("Backend unavailable — start a run once the engine is reachable.");
       return;
     }
-    if (!resumeText) {
+	    if (!resumeText) {
       setRunError("Upload a resume first — we need your base resume to tailor from.");
       toast.error("No resume found. Upload one from the Resume page first.");
-      return;
-    }
+	      return;
+	    }
+	    if (!focusedTargetReady) {
+	      setRunError("Complete focused onboarding first: target role, seniority, and geography are required.");
+	      toast.error("Finish focused onboarding before using AutoPilot.");
+	      return;
+	    }
+	    if (!tailorPerJob) {
+	      setRunError("Per-job tailoring is required. AutoPilot will not send the same generic resume to every role.");
+	      toast.error("Turn on per-job tailoring to protect application quality.");
+	      return;
+	    }
+	    if (!humanReviewConfirmed) {
+	      setRunError("Confirm the human-review safeguard: all applications must pause in the Review Queue for human confirmation.");
+	      toast.error("Human review confirmation required.");
+	      return;
+	    }
     startMutation.mutate({
       run_config: {
         query: query || undefined,
@@ -274,16 +294,75 @@ const AutoPilot = () => {
                   onCheckedChange={setTailorPerJob}
                 />
               </div>
-              {!resumeText && (
-                <div className="flex items-center gap-2 text-xs text-amber-600 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg p-3">
-                  <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
-                  <span>Upload a resume to enable AutoPilot</span>
+              {/* Automation Quality Gate Panel */}
+              <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-3 mt-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-semibold flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-primary" /> Automation Quality Gate
+                  </h3>
+                  <Badge variant="outline" className="text-[10px]">
+                    {[Boolean(focusedTargetReady), Boolean(resumeText), Boolean(tailorPerJob), Boolean(humanReviewConfirmed)].filter(Boolean).length} / 4 Required Checks
+                  </Badge>
                 </div>
-              )}
-              <div className="flex flex-col sm:flex-row gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                  <div className="flex items-center gap-2 p-2 rounded-lg bg-background/80 border">
+                    {focusedTargetReady ? <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> : <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />}
+                    <div className="truncate">
+                      <span className="font-medium block">1. Target Focus</span>
+                      <span className="text-[11px] text-muted-foreground truncate block">
+                        {focusedTargetReady ? `${profile?.target_role} (${profile?.target_seniority})` : "Requires role, seniority, geo"}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 p-2 rounded-lg bg-background/80 border">
+                    {resumeText ? <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> : <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />}
+                    <div className="truncate">
+                      <span className="font-medium block">2. Candidate Resume</span>
+                      <span className="text-[11px] text-muted-foreground truncate block">
+                        {resumeText ? "Base resume loaded" : "Upload resume first"}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 p-2 rounded-lg bg-background/80 border">
+                    {tailorPerJob ? <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> : <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />}
+                    <div className="truncate">
+                      <span className="font-medium block">3. Per-Job Tailoring</span>
+                      <span className="text-[11px] text-muted-foreground truncate block">
+                        {tailorPerJob ? "Tailoring active (anti-spam)" : "Toggle required"}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 p-2 rounded-lg bg-background/80 border">
+                    {humanReviewConfirmed ? <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> : <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />}
+                    <div className="truncate">
+                      <span className="font-medium block">4. Human Review Gate</span>
+                      <span className="text-[11px] text-muted-foreground truncate block">
+                        {humanReviewConfirmed ? "Safeguard accepted" : "Pending acknowledgment"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-primary/10 flex items-start gap-2.5">
+                  <input
+                    type="checkbox"
+                    id="human-review-checkbox"
+                    data-testid="checkbox-human-review"
+                    checked={humanReviewConfirmed}
+                    onChange={(e) => setHumanReviewConfirmed(e.target.checked)}
+                    className="mt-0.5 rounded border-primary/40 text-primary focus:ring-primary h-4 w-4"
+                  />
+                  <label htmlFor="human-review-checkbox" className="text-xs text-muted-foreground leading-relaxed cursor-pointer select-none">
+                    <strong className="text-foreground font-semibold">Human-in-the-loop safeguard:</strong> I acknowledge that all tailored applications are routed to the Review Queue for my personal review before submission. AutoPilot enforces zero blind external submissions.
+                  </label>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-3 pt-2">
                 <Button
                   onClick={handleStart}
-                  disabled={startMutation.isPending || isRunning || backendDown}
+                  data-testid="button-start-autopilot"
+                  disabled={startMutation.isPending || isRunning || backendDown || !resumeText || !focusedTargetReady || !tailorPerJob || !humanReviewConfirmed}
                   className="min-w-[140px]"
                 >
                   {startMutation.isPending ? (

@@ -373,6 +373,24 @@ async def cancel_run(run_id: str, owner_id: Optional[str] = None) -> bool:
         worker_revoked = await revoke_worker_task(run_id, owner_id)
 
     if session is None:
+        # Phase A (docs/architecture/browser-worker-isolation.md): the caller
+        # (python-ai) and the process actually running the browser
+        # (browser-worker) are now different containers, so `_SESSIONS` —
+        # correctly scoped per-process, see this module's docstring — will
+        # never have a local entry here even for a genuinely live run.
+        # `revoke_worker_task` above still reaches and kills it, but
+        # browser-use installs its own SIGTERM handler that calls
+        # `os._exit(0)` immediately (bypassing Python cleanup entirely), so
+        # the killed task's own code never runs its graceful-cancellation
+        # path (no `_persist_final`, no `acknowledge_cancellation`) —
+        # live-verified: the revoke succeeds in under 100ms, but without this
+        # call the `agent_runs` row was left at status='running' forever.
+        # Acknowledging here (idempotent — a no-op if the row already reached
+        # a terminal state some other way) is the only place left that can
+        # still close it out.
+        if durable_requested and owner_id:
+            from app.services.run_control import acknowledge_cancellation
+            await acknowledge_cancellation(run_id, owner_id, "worker task revoked (remote session)")
         logger.info(
             "[Audit] component=browser-session action=cancel actor=%s run=%s outcome=%s",
             owner_id or "-", run_id, "durably-requested" if durable_requested else "not-found",

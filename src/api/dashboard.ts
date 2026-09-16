@@ -8,10 +8,63 @@ export async function getProfile(): Promise<Profile> {
 }
 
 export async function updateProfile(payload: Partial<Profile>): Promise<{ updated_at: string }> {
-  return apiFetch<{ updated_at: string }>("/v1/profile", {
-    method: "PUT",
-    body: JSON.stringify(payload),
-  });
+	return apiFetch<{ updated_at: string }>("/v1/profile", {
+		method: "PUT",
+		body: JSON.stringify(payload),
+	});
+}
+
+export type ExperimentStatus = "planned" | "running" | "completed" | "abandoned";
+export interface CareerExperiment {
+	id: string;
+	title: string;
+	hypothesis: string;
+	target_role?: string;
+	signal?: string;
+	action_taken?: string;
+	result?: string;
+	decision?: string;
+	status: ExperimentStatus;
+	started_at?: string | null;
+	completed_at?: string | null;
+	created_at: string;
+	updated_at: string;
+}
+export async function listExperiments(): Promise<CareerExperiment[]> {
+	const response = await apiFetch<{ experiments: CareerExperiment[] }>("/v1/experiments");
+	return response.experiments || [];
+}
+export async function createExperiment(input: Omit<CareerExperiment, "id" | "created_at" | "updated_at">): Promise<CareerExperiment> {
+	return apiFetch<CareerExperiment>("/v1/experiments", { method: "POST", body: JSON.stringify(input) });
+}
+export async function updateExperiment(id: string, input: Partial<CareerExperiment>): Promise<{ id: string; updated: boolean }> {
+	return apiFetch<{ id: string; updated: boolean }>(`/v1/experiments/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(input) });
+}
+
+export interface ActivationEventInput { event_name: string; session_id?: string; metadata?: Record<string, unknown>; }
+export async function recordActivationEvent(input: ActivationEventInput): Promise<void> {
+	await apiFetch("/v1/activation-events", { method: "POST", body: JSON.stringify(input) });
+}
+
+export interface GenerationReceipt {
+	id: string;
+	artifact_type: "resume" | "cover_letter";
+	artifact_id?: string;
+	target_role?: string;
+	company_name?: string;
+	requirements: unknown[];
+	evidence: unknown[];
+	gaps: unknown[];
+	verification_status: "needs_review" | "verified" | "rejected";
+	user_confirmed: boolean;
+	created_at: string;
+	updated_at?: string;
+}
+export async function createGenerationReceipt(input: Omit<GenerationReceipt, "id" | "created_at" | "updated_at">): Promise<GenerationReceipt> {
+	return apiFetch<GenerationReceipt>("/v1/generation-receipts", { method: "POST", body: JSON.stringify(input) });
+}
+export async function updateGenerationReceipt(id: string, input: Pick<GenerationReceipt, "verification_status" | "user_confirmed">): Promise<void> {
+	await apiFetch(`/v1/generation-receipts/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(input) });
 }
 
 export async function dashboardStats(): Promise<DashboardStats> {

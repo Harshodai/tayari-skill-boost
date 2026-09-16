@@ -157,7 +157,7 @@ async def tenant_transaction(user_id: str):
 # Every helper is a no-op when the pool is unavailable.
 # ---------------------------------------------------------------------------
 
-VALID_RUN_TYPES = ("autopilot", "scrape", "application_agent", "scheduled")
+VALID_RUN_TYPES = ("autopilot", "scrape", "application_agent", "scheduled", "browser_agent")
 VALID_STATUSES = ("queued", "running", "completed", "failed", "cancelled")
 HITL_STATES = (
     "queued", "preparing", "needs_browser_handoff", "needs_user_login",

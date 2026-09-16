@@ -14,7 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
 from app.auth.dependencies import get_current_user
-from app.services.llm_service import LLMNotConfiguredError, llm_complete
+from app.services.llm_service import LLMBudgetExceededError, LLMNotConfiguredError, llm_complete
 
 logger = logging.getLogger(__name__)
 
@@ -318,6 +318,10 @@ async def extension_page_answer(
         )
     except LLMNotConfiguredError as exc:
         raise HTTPException(status_code=503, detail='AI service is not configured') from exc
+    except LLMBudgetExceededError:
+        # Let this propagate to app.main's global handler for a real 429 —
+        # the broad except below would otherwise mask it as a generic 502.
+        raise
     except Exception as exc:
         logger.warning('extension page answer failed: %s', exc)
         raise HTTPException(status_code=502, detail='page answer unavailable') from exc

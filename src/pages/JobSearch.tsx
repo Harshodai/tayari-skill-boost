@@ -1103,7 +1103,7 @@ const JobSearch = () => {
                       },
                       experience_relevance: {
                         score: (selected.match_score ?? selected.score ?? selected.fit_score) != null
-                          ? Math.min(100, (selected.match_score ?? selected.score ?? selected.fit_score) + 5)
+                          ? Math.min(100, (selected.match_score ?? selected.score ?? selected.fit_score)! + 5)
                           : 0,
                         summary: selected.match_reasons?.[0] || selected.match_reason || "Not yet assessed — no AI ranking reason available for this posting.",
                         evidence_links: selected.matched_skills || [],

@@ -40,6 +40,8 @@ import {
   FolderOpen,
 } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
+import { GenerationEvidenceReceipt } from "@/components/career/GenerationEvidenceReceipt";
+import { trackAnalyticsEvent } from "@/config/activation";
 
 const SAMPLE_COVER_ROLES = [
   {
@@ -183,6 +185,7 @@ export const CoverLetter = () => {
       });
       setGenerated(result.cover_letter || "");
       setActiveSavedId(result.id || null);
+      trackAnalyticsEvent("first_tailor", { artifact_type: "cover_letter", has_resume_evidence: Boolean(resumeText) });
       toast.success("Cover letter generated!");
       // If it was saved during generation, refresh list
       if (result.saved) {
@@ -503,9 +506,19 @@ export const CoverLetter = () => {
                   </div>
                 )}
               </CardContent>
-            </Card>
+	            </Card>
+	            {generated && (
+	              <GenerationEvidenceReceipt
+	                artifactType="cover_letter"
+	                artifactId={activeSavedId}
+	                targetRole={jobTitle}
+	                companyName={companyName}
+	                jobDescription={jobDescription}
+	                candidateEvidence={resumeText}
+	              />
+	            )}
 
-            {/* Saved Cover Letters Section */}
+	            {/* Saved Cover Letters Section */}
             <Card className="shadow-sm">
               <CardHeader className="pb-3 border-b border-border/40 flex flex-row items-center justify-between">
                 <CardTitle className="text-base flex items-center gap-2">

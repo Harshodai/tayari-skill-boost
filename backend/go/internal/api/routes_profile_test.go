@@ -78,7 +78,8 @@ func (r *profileFakeRows) Columns() []string {
 		"skills", "desired_roles", "locations", "experience_years", "open_to_remote",
 		"links", "created_at", "updated_at",
 		"transition_type", "current_title", "target_level", "current_industry",
-		"target_industry", "transferable_skills",
+		"target_industry", "transferable_skills", "target_role", "target_seniority",
+		"target_geography",
 	}
 }
 func (r *profileFakeRows) Close() error { return nil }
@@ -107,6 +108,9 @@ func (r *profileFakeRows) Next(dest []driver.Value) error {
 	dest[17] = "Fintech"
 	dest[18] = "AI / Machine Learning"
 	dest[19] = "{Distributed Systems,High-Throughput APIs}"
+	dest[20] = "Staff Software Engineer"
+	dest[21] = "Staff"
+	dest[22] = "London, UK"
 	return nil
 }
 

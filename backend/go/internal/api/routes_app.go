@@ -88,6 +88,7 @@ func (s *Server) registerCoreRoutes(r chi.Router) {
 
 		r.Get("/api/v1/profile", s.handleGetProfile)
 		r.Put("/api/v1/profile", s.handleUpdateProfile)
+		s.routesLearningLoop(r)
 		r.Patch("/api/v1/account/password", s.handleChangePassword)
 		r.Patch("/api/account/password", s.handleChangePassword)
 
