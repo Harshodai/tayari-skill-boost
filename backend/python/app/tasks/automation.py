@@ -62,7 +62,7 @@ def run_application_agent(self, run_id: str, config: dict, profile: dict | None,
     return {"run_id": run_id, "status": status}
 
 
-@celery_app.task(name="autopilot.run_scheduled", bind=True)
+@celery_app.task(name="autopilot.run_scheduled", bind=True, autoretry_for=(Exception,))
 def run_scheduled(self, user_id: str, config: dict | None = None) -> dict:
     """Load profile+resume for ``user_id`` and enqueue an application run.
 
@@ -88,7 +88,7 @@ def run_scheduled(self, user_id: str, config: dict | None = None) -> dict:
     return {"run_id": run_id, "task_id": task.id}
 
 
-@celery_app.task(name="autopilot.run_scheduled_autopilot", bind=True)
+@celery_app.task(name="autopilot.run_scheduled_autopilot", bind=True, autoretry_for=(Exception,))
 def run_scheduled_autopilot(self, schedule_id: str, user_id: str,
                             config: dict | None = None) -> dict:
     """Enqueue an application-agent run for a due schedule.
@@ -291,9 +291,7 @@ async def _count_watch_matches(title: str, location: str) -> int | None:
     """
     try:
         from app.services.job_providers import search_jobs
-        results = await search_jobs(title, location, limit=40, cursor=None, return_dict=False)
-        if isinstance(results, dict):
-            return results.get("total", len(results.get("results", [])))
+        results = await search_jobs(title, location, limit=40)
         return len(results)
     except Exception as exc:  # noqa: BLE001 - a failed count must not block dispatch
         logger.warning("run_standing_job_watches: match count failed for %r: %s", title, exc)
@@ -307,7 +305,7 @@ _TIER_INTERVALS = {
 }
 
 
-@celery_app.task(name="autopilot.run_standing_job_watches", bind=True)
+@celery_app.task(name="autopilot.run_standing_job_watches", bind=True, autoretry_for=(Exception,))
 def run_standing_job_watches(self) -> dict:
     """Query active job_watches from Postgres and trigger scheduled autopilot runs.
 
@@ -319,23 +317,6 @@ def run_standing_job_watches(self) -> dict:
         pool = await get_pool()
         if not pool:
             return {"status": "skipped_no_db"}
-
-        # ponytail: this used to run the external match-count HTTP call (and
-        # event/notification dispatch) for every due watch INSIDE the same
-        # `FOR UPDATE SKIP LOCKED` transaction that claimed the rows. With
-        # 500 users and a 1.5s external check each, that's 12+ minutes
-        # holding open row locks (and the connection itself) on
-        # job_watches, sequentially, blocking every other transaction that
-        # touches that table and eventually starving the pool. Fixed by
-        # claiming due rows in one short transaction (SKIP LOCKED still
-        # prevents two workers from double-claiming), stamping
-        # last_run_at=now_dt immediately as the claim marker so no other
-        # worker re-picks them once the lock releases, then doing all
-        # external work AFTER the transaction has committed and the lock is
-        # gone.
-        now_dt = datetime.now(timezone.utc)
-        due_watches: list[dict] = []
-        skipped = 0
         async with pool.acquire() as conn:
             tx_mgr = conn.transaction() if hasattr(conn, "transaction") else contextlib.nullcontext()
             async with tx_mgr:
@@ -348,7 +329,9 @@ def run_standing_job_watches(self) -> dict:
                     FOR UPDATE SKIP LOCKED
                     """
                 )
-                claimed_ids = []
+                triggered = 0
+                skipped = 0
+                now_dt = datetime.now(timezone.utc)
                 for w in watches:
                     tier = (w.get("schedule_tier") or "daily").lower()
                     interval = _TIER_INTERVALS.get(tier, timedelta(hours=24))
@@ -359,106 +342,38 @@ def run_standing_job_watches(self) -> dict:
                         if now_dt - last_run < interval:
                             skipped += 1
                             continue
-                    due_watches.append(dict(w))
-                    claimed_ids.append(w["watch_id"])
 
-                if claimed_ids:
-                    # Stamp the claim now, while still holding the lock, so
-                    # a concurrent beat tick can't re-select the same rows
-                    # the instant this transaction commits and the lock
-                    # releases, before the external work below finishes.
+                    user_id = str(w["user_id"])
+                    title = w["query_title"]
+                    loc = w["location"] or "Remote"
+                    config = {
+                        "user_id": user_id,
+                        "job_titles": [title],
+                        "location": loc,
+                        "standing_watch_id": str(w["watch_id"]),
+                    }
+                    run_scheduled.delay(user_id=user_id, config=config)
+
+                    match_count = await _count_watch_matches(title, loc)
                     await conn.execute(
                         """
                         UPDATE public.job_watches
-                        SET last_run_at = $1, updated_at = now()
-                        WHERE watch_id = ANY($2::uuid[])
+                        SET last_run_at = $1, last_match_count = $2, updated_at = now()
+                        WHERE watch_id = $3
                         """,
-                        now_dt, claimed_ids,
+                        now_dt, match_count, w["watch_id"],
                     )
-
-        # Everything from here on runs with no transaction and no row locks
-        # held — external calls can take as long as they need without
-        # blocking other database work.
-        triggered = 0
-        for w in due_watches:
-            user_id = str(w["user_id"])
-            title = w["query_title"]
-            loc = w["location"] or "Remote"
-            config = {
-                "user_id": user_id,
-                "job_titles": [title],
-                "location": loc,
-                "standing_watch_id": str(w["watch_id"]),
-            }
-            run_scheduled.delay(user_id=user_id, config=config)
-
-            match_count = await _count_watch_matches(title, loc)
-            async with pool.acquire() as conn:
-                await conn.execute(
-                    """
-                    UPDATE public.job_watches
-                    SET last_match_count = $1, updated_at = now()
-                    WHERE watch_id = $2
-                    """,
-                    match_count, w["watch_id"],
-                )
-            triggered += 1
-
-            if match_count is not None and match_count > 0:
-                try:
-                    from app.services.event_bus import publish_event
-                    await publish_event(
-                        "tayari:events",
-                        "watch.matched",
-                        {"user_id": user_id, "count": match_count},
-                    )
-                except Exception as pub_exc:
-                    logger.warning("run_standing_job_watches: event publish failed for %s: %s", user_id, pub_exc)
-
-                try:
-                    from app.services.notifications import notify_user
-                    await notify_user(
-                        user_id=user_id,
-                        title=f"New matches for '{title}'",
-                        body=f"Found {match_count} new job match{'es' if match_count != 1 else ''} for '{title}' in {loc}.",
-                        channel="in_app",
-                        data={
-                            "watch_id": str(w["watch_id"]),
-                            "match_count": match_count,
-                            "title": title,
-                            "location": loc,
-                        },
-                    )
-                except Exception as n_exc:
-                    logger.warning("run_standing_job_watches: notification failed for %s: %s", user_id, n_exc)
-        return {"status": "success", "watches_triggered": triggered, "watches_skipped": skipped}
+                    triggered += 1
+                return {"status": "success", "watches_triggered": triggered, "watches_skipped": skipped}
 
     try:
         return asyncio.run(_execute())
     except Exception as exc:  # noqa: BLE001
         logger.exception("run_standing_job_watches failed: %s", exc)
-        return {"status": "failed", "error": str(exc)}
+        raise
 
 
-@celery_app.task(name="saga.recover_orphaned", bind=True)
-def recover_orphaned_sagas_task(self) -> dict:
-    """Mark saga_journal rows stuck in 'running' as orphaned.
-
-    See app/services/saga.py's module docstring for why this marks-as-failed
-    rather than resumes: the only saga in this codebase operates on a live
-    browser page, which dies with the worker that crashed, so there is
-    nothing left to resume or compensate against.
-    """
-    from app.services.saga import recover_orphaned_sagas
-    try:
-        count = asyncio.run(recover_orphaned_sagas())
-        return {"status": "success", "orphaned_count": count}
-    except Exception as exc:  # noqa: BLE001
-        logger.exception("recover_orphaned_sagas_task failed: %s", exc)
-        return {"status": "failed", "error": str(exc)}
-
-
-@celery_app.task(name="system.nightly_database_backup", bind=True)
+@celery_app.task(name="system.nightly_database_backup", bind=True, autoretry_for=(Exception,))
 def nightly_database_backup(self) -> dict:
     """Execute nightly Postgres backup script."""
     import os
@@ -468,7 +383,9 @@ def nightly_database_backup(self) -> dict:
         script_path = "/app/scripts/backup.sh"
     try:
         res = subprocess.run(["bash", script_path], capture_output=True, text=True, timeout=300)
-        return {"status": "success" if res.returncode == 0 else "failed", "output": res.stdout, "error": res.stderr}
+        if res.returncode != 0:
+            raise RuntimeError(f"backup process exited with status {res.returncode}")
+        return {"status": "success", "output": res.stdout}
     except Exception as exc:  # noqa: BLE001
         logger.exception("nightly_database_backup failed: %s", exc)
-        return {"status": "failed", "error": str(exc)}
+        raise
