@@ -44,6 +44,34 @@ def _material(parts: list[str]) -> bytes:
     return "\x00".join(parts).encode("utf-8")
 
 
+def build_llm_cache_key(
+    prompt: str = "",
+    payload: dict | None = None,
+    model: str = "default",
+    temperature: float = 0.0,
+    **kwargs,
+) -> str:
+    # Handle positional invocation where order is (model, temperature, prompt, payload)
+    if isinstance(payload, (int, float)) and isinstance(model, str):
+        actual_model = prompt
+        actual_temp = payload
+        actual_prompt = model
+        actual_payload = temperature if isinstance(temperature, dict) else kwargs.get("payload", {})
+        model, temperature, prompt, payload = actual_model, actual_temp, actual_prompt, actual_payload
+
+    if payload is None:
+        payload = {}
+    elif not isinstance(payload, dict):
+        try:
+            payload = dict(payload)
+        except Exception:
+            payload = {"data": payload}
+
+    cache_key_input = f"{model}:{temperature}:{prompt}:{json.dumps(payload, sort_keys=True)}"
+    digest = hashlib.sha256(cache_key_input.encode("utf-8")).hexdigest()
+    return f"tayari:llm:{digest}"
+
+
 def build_optimizer_cache_key(
     resume_text: str,
     jd_text: str | None,

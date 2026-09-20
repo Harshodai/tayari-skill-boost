@@ -6118,3 +6118,23 @@ Real Redis-backed per-user daily token budget added to `llm_complete()` itself v
 - When merging diverging branches that register background tasks, always take the union of all active task packages in `celery_app.py` rather than picking one branch, ensuring decoupled workers (browser, billing, scraping) continue to register their respective task signatures.
 - Form-validation errors in self-hosted password change handlers must return HTTP 400 rather than 401; client-side HTTP interceptors often treat 401 as an expired session and forcibly wipe auth credentials, logging the user out upon a simple mistyped current password.
 - Any new user-facing copy or metadata string in `src/` must be checked against brand token-boundary rules (`Job Tayari` or `JobTayari`) before merging, as automated CI gates enforce zero bare-brand occurrences.
+
+---
+
+## 2026-09-20 — CI All-Green: Celery Beat Module Restoration, Ruff AST Undefined Names, Extension CSP Alignment, and ESLint prefer-const Fix
+
+### What was done
+- Restored missing `backend/python/app/tasks/omnisave_rss.py` background RSS sync Celery task, fixing container crashloop in `tayari-skill-boost-celery-beat-1` during Docker Compose E2E.
+- Restored `build_llm_cache_key` definition in `backend/python/app/services/llm_cache.py` and imported `RequestValidationError`, `http_exception_handler`, `request_validation_exception_handler`, and `StarletteHTTPException` in `backend/python/app/main.py`, resolving 5 Ruff AST undefined-name errors (`F821`).
+- Initialized `timer` with `undefined` in `src/integrations/supabase/previewAuthStorage.ts` to satisfy `@typescript-eslint/prefer-const` in the frontend lint gate.
+- Aligned `scripts/validate-extension.mjs` CSP assertion to `"script-src 'self'; object-src 'none'"` matching `extension/manifest.json` and `extension/tests/manifest-permissions.test.mjs`.
+
+### Root cause
+- When `backend/python/app/celery_app.py` included `"app.tasks.omnisave_rss"`, the underlying task file was missing in git tracking after an earlier branch consolidation, causing Celery Beat to fail on startup with `ModuleNotFoundError`.
+- Global exception handler refactoring in `backend/python/app/main.py` referenced Starlette and FastAPI exception classes without explicit imports.
+- `build_llm_cache_key` in `llm_cache.py` was dropped during merge conflict resolution while being called by L1 cache lookup.
+- `previewAuthStorage.ts` declared `let timer: ReturnType<typeof setTimeout>;` which was assigned only once in closure, tripping ESLint's `prefer-const`.
+
+### Reusable lesson
+- When task modules are configured in `celery_app.py`'s `include` list and beat schedule, verify their importability before committing: if a worker or beat daemon cannot import an included module, it exits with code 1 and aborts the entire multi-container stack.
+- When tightening security headers such as CSP in browser extensions, update corresponding validation scripts in `scripts/validate-*.mjs` atomically with the manifest.
