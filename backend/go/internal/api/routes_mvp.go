@@ -600,9 +600,9 @@ func (s *Server) handleGetAutopilotRun(w http.ResponseWriter, r *http.Request) {
 		if e, ok := pythonStatus["error"].(string); ok && e != "" {
 			run.Error = e
 		}
-		// Update DB with latest
-		_, _ = s.DB.Conn.ExecContext(r.Context(), `UPDATE autopilot_runs SET status=$1, progress=$2, current_step=$3, logs=$4, applications_created=$5, error=$6, updated_at=NOW() WHERE run_id=$7`,
-			run.Status, run.Progress, run.CurrentStep, run.Logs, run.ApplicationsCreated, run.Error, runID)
+		// Update DB with latest (scoped to authenticated user for defense-in-depth)
+		_, _ = s.DB.Conn.ExecContext(r.Context(), `UPDATE autopilot_runs SET status=$1, progress=$2, current_step=$3, logs=$4, applications_created=$5, error=$6, updated_at=NOW() WHERE run_id=$7 AND user_id=$8`,
+			run.Status, run.Progress, run.CurrentStep, run.Logs, run.ApplicationsCreated, run.Error, runID, user.ID)
 	}
 	// Fetch applications for this run
 	apps := []map[string]interface{}{}
@@ -1926,7 +1926,7 @@ func (s *Server) handleImportProfilePDF(w http.ResponseWriter, r *http.Request) 
 	// best-effort profile enrichment step, not the primary action of the
 	// request (the AI extraction itself, already error-handled above).
 	if headline, ok := result["headline"].(string); ok && headline != "" {
-		if _, execErr := s.DB.Conn.ExecContext(r.Context(), "UPDATE profiles SET headline=$1, updated_at=NOW() WHERE user_id=$2", headline, user.ID); execErr != nil {
+		if _, execErr := s.DB.Conn.ExecContext(r.Context(), "UPDATE profiles SET headline=$1, updated_at=NOW() WHERE id=$2", headline, user.ID); execErr != nil {
 			log.Printf("handleImportProfilePDF: failed to save headline: %v", execErr)
 		}
 	}
@@ -1938,8 +1938,7 @@ func (s *Server) handleImportProfilePDF(w http.ResponseWriter, r *http.Request) 
 			}
 		}
 		if len(skillStrings) > 0 {
-			jsonSkills, _ := json.Marshal(skillStrings)
-			if _, execErr := s.DB.Conn.ExecContext(r.Context(), "UPDATE profiles SET skills=$1, updated_at=NOW() WHERE user_id=$2", string(jsonSkills), user.ID); execErr != nil {
+			if _, execErr := s.DB.Conn.ExecContext(r.Context(), "UPDATE profiles SET skills=$1, updated_at=NOW() WHERE id=$2", models.StringSlice(skillStrings), user.ID); execErr != nil {
 				log.Printf("handleImportProfilePDF: failed to save skills: %v", execErr)
 			}
 		}

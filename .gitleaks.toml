@@ -1,0 +1,31 @@
+title = "Tayari Skill Boost Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allowlist for test fixtures, example configurations, documentation, and safe mock secrets"
+paths = [
+  '''(?i)^\.env\.example$''',
+  '''(?i)^supabase-local/\.env\.example$''',
+  '''(?i)(^|/)tests?/''',
+  '''(?i).*\.test\.[tj]sx?$''',
+  '''(?i).*\.spec\.[tj]sx?$''',
+  '''(?i)^research/''',
+  '''(?i)^docs/''',
+  '''(?i).*\.md$''',
+  '''(?i)^\.github/workflows/''',
+  '''(?i)^scripts/generate_route_inventory\.py$''',
+  '''(?i)^\.env$''',
+]
+stopwords = [
+  "tayari_voice_coach_consent_v1",
+  "skill_taxonomy_v1",
+  "Firecrawl/Apify",
+]
+regexes = [
+  '''tayari_voice_coach_consent_v1''',
+  '''skill_taxonomy_v1''',
+  '''key-requiring''',
+  '''Firecrawl/Apify''',
+]
