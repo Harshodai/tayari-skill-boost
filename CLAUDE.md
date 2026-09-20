@@ -74,3 +74,14 @@ The host is not HA. Playwright/Chromium and Celery are memory-heavy, so keep con
 `bun run security:production` must pass with zero unresolved critical/high findings. Never update the baseline to force green. The gate passes with zero unresolved critical/high database findings (remediated in commit d37242c). Before launch, run Python, Go, frontend, migration, two-user ownership, queue outage, handoff expiry/replay, browser cancellation, redacted-log, backup/restore, and staging smoke tests.
 
 Stage only intended files and inspect `git status`, `git diff --check`, staged names, tests, and remote state before pushing. If GitHub refuses a workflow update because the token lacks `workflows` permission, record the limitation and do not claim the workflow was pushed; push non-workflow files separately only when that is explicitly acceptable.
+
+## Operational Learnings & CI Reliability (2026-09-20)
+
+- **Celery Task Module Integrity**: Every module listed in `celery_app.py` (`include=[...]`) or beat schedule must have a corresponding physical file on disk (e.g. `app.tasks.omnisave_rss`). A missing module causes Celery beat/worker to exit with code 1 during startup, killing `docker compose --profile dev up -d --wait` in E2E.
+- **Frontend Build Toolchain Portability**: Never invoke platform-specific binaries like `bun` in `prebuild` scripts (`package.json`). Scripts like `generate-sitemap.mjs` must run using universal `node` to work seamlessly across CI runners (which use Node/pnpm) and local environments.
+- **Dependency Audit Zero-Tolerance**: Keep `pip-audit --strict` clean. Avoid unnecessary dependencies for trivial operations (e.g., avoid `nltk` just for English stopwords; use hardcoded sets in `ats_engine.py` to eliminate unpatched advisories like `PYSEC-2026-3740`).
+- **Secret-Bearing Tables**: Tables storing sensitive tokens or credentials (`api_keys`, `password_reset_tokens`, `oauth_states`) must be strictly `service_role`-only. Revoke `SELECT`, `INSERT`, `UPDATE`, `DELETE` from `anon` and `authenticated`. Protect with `USING (false)` deny-all RLS policies. The frontend interacts with these resources exclusively through authenticated Go API gateway endpoints.
+- **SAST Scan Hygiene (Bandit)**:
+  - Avoid dynamic string-interpolated queries (`f"UPDATE ... {where_clause}"`) even with static strings; prefer branching on static query literals to eliminate `B608` alerts.
+  - Guard `urllib.request.urlopen` with explicit URL scheme validation (`http://`, `https://`) and appropriate `# nosec B310` annotations.
+- **Ruff & AST Import Discipline**: Whenever editing global exception handling or service layers, run `ruff check --select E4,E7,E9,F` locally to verify no undefined names (`F821`) escape into CI.
