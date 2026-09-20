@@ -6062,3 +6062,26 @@ Real Redis-backed per-user daily token budget added to `llm_complete()` itself v
 - When merging diverging branches that register background tasks, always take the union of all active task packages in `celery_app.py` rather than picking one branch, ensuring decoupled workers (browser, billing, scraping) continue to register their respective task signatures.
 - Form-validation errors in self-hosted password change handlers must return HTTP 400 rather than 401; client-side HTTP interceptors often treat 401 as an expired session and forcibly wipe auth credentials, logging the user out upon a simple mistyped current password.
 - Any new user-facing copy or metadata string in `src/` must be checked against brand token-boundary rules (`Job Tayari` or `JobTayari`) before merging, as automated CI gates enforce zero bare-brand occurrences.
+
+## 2026-09-20 — Merge 59736cc silently deleted 152 files; Celery worker and Apply Agent SSE were dead
+
+### What was done
+- Traced why `docker compose --profile dev up -d --wait` fails and why three browser-streaming tests fail, and found a common root cause rather than three separate bugs.
+- Established that merge commit `59736cc` ("Merge remote-tracking branch 'origin/main' into main with learning loop and verification resolutions", 2026-09-17) resolved in favour of the Lovable bot's `origin/main` almost everywhere, dropping 152 files that are still absent at HEAD and shrinking 34 surviving files by a combined 5,380 lines.
+- Restored `backend/python/app/services/event_bus.py`, `backend/python/app/tasks/omnisave_rss.py` and `backend/python/app/tests/test_event_bus.py` from `18591d3`.
+- Restored the two event-publishing integrations that fed the bus: the `user_id`/`resume_id` parameters and both `resume.optimized` publish sites in `optimizer.py`, and `record_application_submitted()` in `automation_engine.py`.
+- Verified: Celery now bootstraps 28 tasks (previously raised at startup), all 10 `test_event_bus.py` tests pass, and the full Python suite is 1341 passed / 0 failed / 11 skipped, up from 1328 passed / 3 failed.
+
+### Root cause
+- `celery_app.py:33` registers `app.tasks.omnisave_rss` in Celery's `include=[...]`. The merge deleted that module but kept the registration. Celery resolves `include` at worker startup, so the worker process died immediately with `ModuleNotFoundError` — taking celery-worker, celery-beat and browser-worker with it, which is why the Compose health gate never went green.
+- The previous lessons.md entry records resolving this same merge by "unioning all worker task inclusions (`omnisave_rss`, `browser`, and upstream `billing`)". The include *list* was unioned; the `omnisave_rss` *module* was never restored. Unioning a registry without restoring what it registers produces a worker that cannot boot.
+- `app/services/event_bus.py` was deleted while three production call sites still imported it (`app/tasks/browser.py` twice, `app/api/browser_agent_routes.py` once). All three are function-level imports, so nothing fails at import time — the Apply Agent's SSE progress stream broke only when a user actually started a browser run.
+
+### Fix applied
+- Restored the three deleted Python modules verbatim from `18591d3` and re-applied the optimizer and automation-engine publish sites that the same merge reverted inside surviving files.
+
+### Reusable lesson
+- A surviving caller importing a deleted module is dispositive evidence of accidental merge loss, not deliberate cleanup. Grep every deleted path against the live tree before accepting a merge resolution that drops files.
+- Lazy (function-level) imports hide deletion from every startup check, every import-time smoke test and the whole test suite. They fail only on the user's first real request, so a green suite says nothing about them.
+- A merge can revert content *inside* surviving files as well as delete whole files. `git diff --diff-filter=D` alone understates the damage; also compare line counts of modified files across the merge.
+- When a task registry (`celery_app.include`, a router list, a plugin manifest) is merged, restoring the entries is only half the resolution — verify each referenced module actually exists on disk afterwards.

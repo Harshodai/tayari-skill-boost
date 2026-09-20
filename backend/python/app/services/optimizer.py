@@ -462,6 +462,8 @@ async def optimize_with_reflection(
     job_label: str | None = None,
     custom_instructions: str | None = None,
     transition: dict | None = None,
+    user_id: str | None = None,
+    resume_id: str | None = None,
 ) -> dict:
 
     """
@@ -496,6 +498,16 @@ async def optimize_with_reflection(
         _hit = None
     if isinstance(_hit, dict) and _hit:
         await _close_client(_redis)
+        try:
+            from app.services.event_bus import publish_event
+            rid = resume_id or _hit.get("resume_id") or str(uuid.uuid4())
+            await publish_event(
+                "tayari:events",
+                "resume.optimized",
+                {"user_id": user_id or "anonymous", "resume_id": rid},
+            )
+        except Exception as exc:
+            logger.warning("Failed to publish resume.optimized event: %s", exc)
         return _hit
     # ponytail: release the lookup connection before the long LLM calls; a fresh client is used for the store.
     await _close_client(_redis)
@@ -782,6 +794,17 @@ async def optimize_with_reflection(
         await _close_client(_store)
     except Exception:
         pass
+    try:
+        from app.services.event_bus import publish_event
+        rid = resume_id or result.get("resume_id") or str(uuid.uuid4())
+        await publish_event(
+            "tayari:events",
+            "resume.optimized",
+            {"user_id": user_id or "anonymous", "resume_id": rid},
+        )
+    except Exception as exc:
+        logger.warning("Failed to publish resume.optimized event: %s", exc)
+
     return result
 
 

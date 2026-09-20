@@ -1021,3 +1021,12 @@ async def _consume_token_budget(user_id: str, estimated_tokens: int) -> bool:
     # Development fallback uses the same bounded process-local lock and is
     # intentionally not accepted as production evidence.
     return check_daily_llm_budget(user_id, estimated_tokens)
+
+
+async def record_application_submitted(user_id: str | None, job_url: str) -> None:
+    """Record that an application was submitted and publish application.submitted event."""
+    try:
+        from app.services.event_bus import publish_event
+        await publish_event("tayari:events", "application.submitted", {"user_id": user_id, "job_url": job_url})
+    except Exception as exc:
+        logger.warning("Failed to publish application.submitted event: %s", exc)
