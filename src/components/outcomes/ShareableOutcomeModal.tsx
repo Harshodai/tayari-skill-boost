@@ -59,7 +59,7 @@ Company: ${data.companyName || "Target Company"}
 Truth-Gate Verdict: 0 inflated claims, evidence-backed
 Verified Evidence: ${(data.evidence || []).slice(0, 5).join(", ") || "Candidate verified against job requirements"}
 Verification Token: ${receiptId}
-Audit Standard: Tayari Authentic Career Intelligence`;
+Audit Standard: Job Tayari Authentic Career Intelligence`;
 
   const copyLink = async () => {
     try {
@@ -97,7 +97,7 @@ Audit Standard: Tayari Authentic Career Intelligence`;
       hypothesis: data.hypothesis,
       result: data.result,
       timestamp: data.timestamp || new Date().toISOString(),
-      provenance: "Tayari Authentic Intelligence (Zero Blind Submissions)",
+      provenance: "Job Tayari Authentic Intelligence (Zero Blind Submissions)",
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);

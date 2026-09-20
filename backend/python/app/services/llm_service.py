@@ -50,6 +50,7 @@ from pydantic import BaseModel, ValidationError
 
 import httpx
 
+from app.config import settings
 from app.services.hermes import config as hermes_config
 from app.services.ai_orchestration import SUPPORTED_TIERS, normalize_tier
 from app.services.pii_scrubber import scrub as _scrub_pii

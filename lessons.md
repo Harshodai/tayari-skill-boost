@@ -6031,3 +6031,34 @@ Real Redis-backed per-user daily token budget added to `llm_complete()` itself v
 - Local browser testing on `127.0.0.1:5173` requires both CORS and CSRF configurations in Go to explicitly recognize `127.0.0.1:5173` in addition to `localhost:5173`, avoiding silent 403 blocks on mutating endpoints.
 - When an auth trigger already inserts rows into `public.profiles` on user creation, registration handlers must use `INSERT ... ON CONFLICT (id) DO UPDATE` to avoid duplicate key violations on `profiles_pkey`.
 
+---
+
+## 2026-09-20 — Merge Parity, Celery Worker Inclusion Union, Self-Hosted Password Routing, and Branding Integrity
+
+### What was done
+- Pulled latest upstream changes from `origin/main` (`0d6a75a..7c23ea8`), integrating upstream hardened submit and debit guards, billing task workers, and open-core boundary protections with local candidate learning loop and focused onboarding features.
+- Resolved three-way merge conflict in `backend/python/app/celery_app.py` by unioning all worker task inclusions (`omnisave_rss`, `browser`, and upstream `billing`).
+- Restored self-hosted password update handler (`handleChangePassword`) in `backend/go/internal/api/auth_handlers.go` with bcrypt verification, 400 validation error formatting (to prevent unauthorized session logouts), and slog audit logging matching `routes_app.go` routes (`PATCH /api/v1/account/password` & `/api/account/password`).
+- Resolved Python module import gap in `backend/python/app/services/llm_service.py` where `DEFAULT_LLM_DAILY_TOKEN_BUDGET` referenced `settings` without an explicit import from `app.config`.
+- Enforced strict project branding rule P0 in `src/components/outcomes/ShareableOutcomeModal.tsx`, replacing bare "Tayari" mentions with canonical "Job Tayari".
+- Updated `src/test/OnboardingError.test.tsx` to conform to focused onboarding invariants (mandatory target role, seniority, and geography), bringing Vitest suite back to 100% pass rate.
+- Ran comprehensive multi-stack verification: TypeScript typecheck (`tsc -b --noEmit` 0 errors), frontend production build (`npm run build`), full Vitest suite (57/57 files, 233/233 tests pass), Go backend compilation & vetting (`go build ./... && go vet ./...`), Go unit tests (`go test ./...` all passing), and Python test suite (`pytest app/tests/` 766 passed, 2 skipped).
+
+### Root cause
+- Upstream and local branches modified `celery_app.py` task module includes independently (local added browser/omnisave isolation, upstream added billing tasks).
+- Refactoring of Go auth endpoints on upstream omitted the self-hosted `handleChangePassword` method while the route declaration was maintained in `routes_app.go`, causing compile failures on `s.handleChangePassword`.
+- Unqualified `settings` identifier in `llm_service.py` caused `NameError` during test collection when `LLM_DAILY_TOKEN_BUDGET` was read from environment/config.
+- `ShareableOutcomeModal.tsx` contained bare "Tayari" in the recruiter audit snippet and provenance metadata, tripping the `src/config/branding.test.ts` P0 token-boundary assertion.
+- `OnboardingError.test.tsx` was written prior to the focused onboarding requirement where target role, seniority, and geography are mandatory on Step 1, causing the step navigation button to be disabled.
+
+### Fix applied
+- Unified `celery_app.py` include array to encompass all task modules.
+- Implemented `handleChangePassword` in `auth_handlers.go` with proper bcrypt verification against `auth.users.encrypted_password`.
+- Added `from app.config import settings` to `llm_service.py`.
+- Replaced bare "Tayari" with "Job Tayari" in `ShareableOutcomeModal.tsx`.
+- Populated mandatory target fields in `OnboardingError.test.tsx` test fixtures and drafts.
+
+### Reusable lesson
+- When merging diverging branches that register background tasks, always take the union of all active task packages in `celery_app.py` rather than picking one branch, ensuring decoupled workers (browser, billing, scraping) continue to register their respective task signatures.
+- Form-validation errors in self-hosted password change handlers must return HTTP 400 rather than 401; client-side HTTP interceptors often treat 401 as an expired session and forcibly wipe auth credentials, logging the user out upon a simple mistyped current password.
+- Any new user-facing copy or metadata string in `src/` must be checked against brand token-boundary rules (`Job Tayari` or `JobTayari`) before merging, as automated CI gates enforce zero bare-brand occurrences.
