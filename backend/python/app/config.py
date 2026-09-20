@@ -49,7 +49,7 @@ class Settings(BaseSettings):
     cors_allowed_origins: str = Field("", alias="CORS_ALLOWED_ORIGINS")
     autopilot_queue_capacity: int = Field(4, alias="AUTOPILOT_QUEUE_CAPACITY")
     enable_demo_fixtures: bool = Field(False, alias="ENABLE_DEMO_FIXTURES")
-    bind_host: str = Field("0.0.0.0", alias="BIND_HOST")
+    bind_host: str = Field("0.0.0.0", alias="BIND_HOST")  # nosec B104 - container listener is configurable
     port: int = Field(8000, alias="PORT")
     
     openrouter_api_key: Optional[str] = Field(None, alias="OPENROUTER_API_KEY")

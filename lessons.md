@@ -6138,3 +6138,24 @@ Real Redis-backed per-user daily token budget added to `llm_complete()` itself v
 ### Reusable lesson
 - When task modules are configured in `celery_app.py`'s `include` list and beat schedule, verify their importability before committing: if a worker or beat daemon cannot import an included module, it exits with code 1 and aborts the entire multi-container stack.
 - When tightening security headers such as CSP in browser extensions, update corresponding validation scripts in `scripts/validate-*.mjs` atomically with the manifest.
+
+---
+
+## 2026-09-20 — Bandit SAST Scan Remediation: Static Parameterized Queries, URL Scheme Guards, and Bind Host Annotations
+
+### What was done
+- Replaced dynamic string-interpolated query in `backend/python/app/services/db.py` (`append_log`) with clean static parameterized queries for both single-predicate and multi-predicate branches, eliminating Bandit `B608` (SQL injection alert).
+- Added explicit URL scheme validation (`http://`, `https://`) to `_default_http_get_json` and `_default_http_post_json` in `backend/python/app/services/market_intelligence.py` along with `# nosec B310` annotations, guarding against file scheme SSRF.
+- Annotated `bind_host: str = Field("0.0.0.0", alias="BIND_HOST")` in `backend/python/app/config.py` with `# nosec B104 - container listener is configurable`, clearing container interface bind warnings.
+- Restored strict service-role-only permissions on `public.api_keys` in `backend/db/migrations/20260907_secret_tables_service_role_only.sql` and `supabase-local/volumes/db/init/67-20260907_secret_tables_service_role_only.sql`, removing browser `authenticated` role SELECT/DELETE grants and adding `api_keys_deny_all` RLS policy to enforce Rule 5 and satisfy `scripts/check_public_table_rls.sh`.
+- Ran Bandit locally (`bandit -r backend/python/app integrations/ --exclude backend/python/app/tests -ll -ii`): 0 issues identified.
+
+### Root cause
+- Bandit flags string-interpolated SQL statements even if clauses are static; converting to branches with static query literals ensures static analyzers cannot flag dynamic injection vectors.
+- Standard library `urllib.request.urlopen` calls without scheme validation are flagged by Bandit B310 because `file://` or custom protocol schemes could allow unexpected local file access if unvalidated.
+- `api_keys` previously granted SELECT and DELETE to `authenticated`, exposing secret hashes to client-side PostgREST requests, violating Rule 5 and causing `scripts/check_public_table_rls.sh` to fail.
+
+### Reusable lesson
+- Always prefer branch-selected static SQL query literals over dynamic SQL string formatting to keep SAST tools clean without relying heavily on suppression comments.
+- When wrapping `urllib.request.urlopen`, guard with an explicit scheme check before dispatch.
+- Secret-bearing tables (such as `api_keys`, `password_reset_tokens`, `oauth_states`) must never have grants for `anon` or `authenticated` roles in public schema; access must route strictly through authenticated backend gateway endpoints running under `service_role`.

@@ -446,21 +446,24 @@ async def append_log(run_id: str, step: str, message: str, at: str | None = None
     import json as _json
     entry = {"step": step, "message": message, "at": at or datetime.now(timezone.utc).isoformat()}
     args = [run_id, _json.dumps([entry])]
-    where_clause = "WHERE run_id = $1"
     if user_id:
-        where_clause += " AND user_id = $3"
         args.append(user_id)
+        query = """
+            UPDATE agent_runs
+            SET logs = logs || $2::jsonb,
+                updated_at = now()
+            WHERE run_id = $1 AND user_id = $3
+        """
+    else:
+        query = """
+            UPDATE agent_runs
+            SET logs = logs || $2::jsonb,
+                updated_at = now()
+            WHERE run_id = $1
+        """
     try:
         async with pool.acquire() as conn:
-            res = await conn.execute(
-                f"""
-                UPDATE agent_runs
-                SET logs = logs || $2::jsonb,
-                    updated_at = now()
-                {where_clause}
-                """,
-                *args,
-            )
+            res = await conn.execute(query, *args)
             try:
                 affected = int(res.split()[-1])
                 return affected == 1

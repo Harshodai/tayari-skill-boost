@@ -84,19 +84,26 @@ def build_market_cache_key(role_title: str, location: Optional[str] = None) -> s
     return f"{MARKET_CACHE_KEY_PREFIX}{digest}"
 
 
+def _validate_url_scheme(url: str) -> None:
+    if not (url.startswith("http://") or url.startswith("https://")):
+        raise ValueError(f"Invalid URL scheme: {url}")
+
+
 def _default_http_get_json(url: str, timeout: int = FETCH_TIMEOUT_SECONDS) -> Any:
+    _validate_url_scheme(url)
     req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "tayari-market/1.0"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with urllib.request.urlopen(req, timeout=timeout) as resp:  # nosec B310
         return json.loads(resp.read(2_000_000).decode("utf-8"))
 
 
 def _default_http_post_json(url: str, payload: dict, timeout: int = FETCH_TIMEOUT_SECONDS) -> Any:
+    _validate_url_scheme(url)
     body = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(
         url, data=body,
         headers={"Accept": "application/json", "Content-Type": "application/json", "User-Agent": "tayari-market/1.0"},
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with urllib.request.urlopen(req, timeout=timeout) as resp:  # nosec B310
         return json.loads(resp.read(2_000_000).decode("utf-8"))
 
 
