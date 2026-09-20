@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { AppShell } from "@/components/layout";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
@@ -21,11 +21,8 @@ import {
   Loader2,
   Sparkles,
   Check,
-  Building2,
   Briefcase,
   ArrowLeft,
-  UserCheck,
-  BookOpen,
 } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { GenerationEvidenceReceipt } from "@/components/career/GenerationEvidenceReceipt";
@@ -147,7 +144,6 @@ export const CoverLetter = () => {
         personal_notes: personalNotes,
       });
       setGenerated(result.cover_letter || "");
-      setActiveSavedId(result.id || null);
       trackAnalyticsEvent("first_tailor", { artifact_type: "cover_letter", has_resume_evidence: Boolean(resumeText) });
       toast.success("Cover letter generated!");
     } catch (err: any) {
@@ -332,7 +328,7 @@ export const CoverLetter = () => {
           </div>
 
           {/* Output Preview */}
-          <div>
+          <div className="space-y-6">
             <Card className="h-full flex flex-col shadow-sm">
               <CardHeader className="pb-3 border-b border-border/40 flex flex-row items-center justify-between">
                 <CardTitle className="text-base flex items-center gap-2">
@@ -372,111 +368,18 @@ export const CoverLetter = () => {
                   </div>
                 )}
               </CardContent>
-	            </Card>
-	            {generated && (
-	              <GenerationEvidenceReceipt
-	                artifactType="cover_letter"
-	                artifactId={activeSavedId}
-	                targetRole={jobTitle}
-	                companyName={companyName}
-	                jobDescription={jobDescription}
-	                candidateEvidence={resumeText}
-	              />
-	            )}
-
-	            {/* Saved Cover Letters Section */}
-            <Card className="shadow-sm">
-              <CardHeader className="pb-3 border-b border-border/40 flex flex-row items-center justify-between">
-                <CardTitle className="text-base flex items-center gap-2">
-                  <History className="w-4 h-4 text-primary" /> Saved Cover Letters
-                </CardTitle>
-                <Badge variant="secondary" className="font-mono text-xs">
-                  {savedLetters.length}
-                </Badge>
-              </CardHeader>
-              <CardContent className="p-4">
-                {isLoadingSaved ? (
-                  <div className="py-6 flex justify-center items-center gap-2 text-xs text-muted-foreground">
-                    <Loader2 className="w-4 h-4 animate-spin text-primary" />
-                    Loading saved letters...
-                  </div>
-                ) : savedLetters.length === 0 ? (
-                  <div className="py-8 text-center text-muted-foreground space-y-1">
-                    <FolderOpen className="w-8 h-8 mx-auto text-muted-foreground/40 mb-1" />
-                    <p className="text-xs font-medium text-foreground">No saved cover letters</p>
-                    <p className="text-[11px]">
-                      Saved cover letters will appear here so you can load or copy them anytime.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
-                    {savedLetters.map((letter) => {
-                      const isActive = activeSavedId === letter.id;
-                      const dateStr = letter.created_at
-                        ? new Date(letter.created_at).toLocaleDateString(undefined, {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                          })
-                        : "";
-                      return (
-                        <div
-                          key={letter.id}
-                          onClick={() => handleLoadLetter(letter)}
-                          className={`p-3 rounded-lg border transition-all cursor-pointer flex items-center justify-between gap-3 text-left ${
-                            isActive
-                              ? "border-primary/60 bg-primary/[0.06] shadow-xs"
-                              : "border-border/50 hover:border-border bg-card/60 hover:bg-card"
-                          }`}
-                        >
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2">
-                              <span className="font-medium text-xs text-foreground truncate">
-                                {letter.job_title || "Untitled Position"}
-                              </span>
-                              {letter.company_name && (
-                                <Badge variant="outline" className="text-[10px] py-0 shrink-0">
-                                  {letter.company_name}
-                                </Badge>
-                              )}
-                            </div>
-                            <p className="text-[11px] text-muted-foreground truncate mt-0.5 font-sans line-clamp-1">
-                              {letter.content.slice(0, 100)}...
-                            </p>
-                            {dateStr && (
-                              <span className="text-[10px] text-muted-foreground/70 block mt-1">
-                                {dateStr}
-                              </span>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-1 shrink-0">
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="h-7 px-2 text-xs text-primary hover:bg-primary/10"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleLoadLetter(letter);
-                              }}
-                            >
-                              Load
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
-                              onClick={(e) => handleDeleteLetter(e, letter.id)}
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </Button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </CardContent>
             </Card>
+
+            {generated && (
+              <GenerationEvidenceReceipt
+                artifactType="cover_letter"
+                artifactId={undefined}
+                targetRole={jobTitle}
+                companyName={companyName}
+                jobDescription={jobDescription}
+                candidateEvidence={resumeText}
+              />
+            )}
           </div>
         </div>
       </div>
