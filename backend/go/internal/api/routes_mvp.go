@@ -50,9 +50,9 @@ func (s *Server) handleGetProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var p models.Profile
-	query := `SELECT id, COALESCE(full_name, ''), COALESCE(avatar_url, ''), COALESCE(email, ''), COALESCE(headline, ''), COALESCE(summary, ''), skills, desired_roles, locations, COALESCE(experience_years, 0), COALESCE(open_to_remote, true), links, created_at, updated_at, COALESCE(transition_type, ''), COALESCE(current_title, ''), COALESCE(target_level, ''), COALESCE(current_industry, ''), COALESCE(target_industry, ''), COALESCE(transferable_skills, '{}') FROM profiles WHERE id=$1`
+	query := `SELECT id, COALESCE(full_name, ''), COALESCE(avatar_url, ''), COALESCE(email, ''), COALESCE(headline, ''), COALESCE(summary, ''), skills, desired_roles, locations, COALESCE(experience_years, 0), COALESCE(open_to_remote, true), links, created_at, updated_at, COALESCE(transition_type, ''), COALESCE(current_title, ''), COALESCE(target_level, ''), COALESCE(current_industry, ''), COALESCE(target_industry, ''), COALESCE(transferable_skills, '{}'), COALESCE(target_role, ''), COALESCE(target_seniority, ''), COALESCE(target_geography, '') FROM profiles WHERE id=$1`
 	err := s.DB.Conn.QueryRowContext(r.Context(), query, user.ID).Scan(
-		&p.ID, &p.FullName, &p.AvatarURL, &p.Email, &p.Headline, &p.Summary, &p.Skills, &p.DesiredRoles, &p.Locations, &p.ExperienceYears, &p.OpenToRemote, &p.Links, &p.CreatedAt, &p.UpdatedAt, &p.TransitionType, &p.CurrentTitle, &p.TargetLevel, &p.CurrentIndustry, &p.TargetIndustry, &p.TransferableSkills,
+		&p.ID, &p.FullName, &p.AvatarURL, &p.Email, &p.Headline, &p.Summary, &p.Skills, &p.DesiredRoles, &p.Locations, &p.ExperienceYears, &p.OpenToRemote, &p.Links, &p.CreatedAt, &p.UpdatedAt, &p.TransitionType, &p.CurrentTitle, &p.TargetLevel, &p.CurrentIndustry, &p.TargetIndustry, &p.TransferableSkills, &p.TargetRole, &p.TargetSeniority, &p.TargetGeography,
 	)
 	if err != nil {
 		p.ID = user.ID
@@ -76,6 +76,9 @@ func (s *Server) handleGetProfile(w http.ResponseWriter, r *http.Request) {
 			"current_industry":    "",
 			"target_industry":     "",
 			"transferable_skills": []string{},
+			"target_role":         "",
+			"target_seniority":    "",
+			"target_geography":    "",
 		})
 		return
 	}
@@ -100,6 +103,9 @@ func (s *Server) handleGetProfile(w http.ResponseWriter, r *http.Request) {
 		"current_industry":    p.CurrentIndustry,
 		"target_industry":     p.TargetIndustry,
 		"transferable_skills": p.TransferableSkills,
+		"target_role":         p.TargetRole,
+		"target_seniority":    p.TargetSeniority,
+		"target_geography":    p.TargetGeography,
 	})
 }
 
@@ -115,8 +121,8 @@ func (s *Server) handleUpdateProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	query := `
-		INSERT INTO profiles (id, full_name, avatar_url, email, headline, summary, skills, desired_roles, locations, experience_years, open_to_remote, links, transition_type, current_title, target_level, current_industry, target_industry, transferable_skills, created_at, updated_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, NOW(), NOW())
+		INSERT INTO profiles (id, full_name, avatar_url, email, headline, summary, skills, desired_roles, locations, experience_years, open_to_remote, links, transition_type, current_title, target_level, current_industry, target_industry, transferable_skills, target_role, target_seniority, target_geography, created_at, updated_at)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, NOW(), NOW())
 		ON CONFLICT (id) DO UPDATE SET
 			full_name = EXCLUDED.full_name,
 			avatar_url = EXCLUDED.avatar_url,
@@ -134,7 +140,10 @@ func (s *Server) handleUpdateProfile(w http.ResponseWriter, r *http.Request) {
 			target_level = EXCLUDED.target_level,
 			current_industry = EXCLUDED.current_industry,
 			target_industry = EXCLUDED.target_industry,
-			transferable_skills = EXCLUDED.transferable_skills,
+				transferable_skills = EXCLUDED.transferable_skills,
+				target_role = EXCLUDED.target_role,
+				target_seniority = EXCLUDED.target_seniority,
+				target_geography = EXCLUDED.target_geography,
 			updated_at = NOW()
 		RETURNING updated_at
 	`
@@ -146,7 +155,7 @@ func (s *Server) handleUpdateProfile(w http.ResponseWriter, r *http.Request) {
 		transitionType = req.TransitionType
 	}
 	var updatedAt time.Time
-	err := s.DB.Conn.QueryRowContext(r.Context(), query, user.ID, req.FullName, req.AvatarURL, user.Email, req.Headline, req.Summary, req.Skills, req.DesiredRoles, req.Locations, req.ExperienceYears, req.OpenToRemote, req.Links, transitionType, req.CurrentTitle, req.TargetLevel, req.CurrentIndustry, req.TargetIndustry, req.TransferableSkills).Scan(&updatedAt)
+	err := s.DB.Conn.QueryRowContext(r.Context(), query, user.ID, req.FullName, req.AvatarURL, user.Email, req.Headline, req.Summary, req.Skills, req.DesiredRoles, req.Locations, req.ExperienceYears, req.OpenToRemote, req.Links, transitionType, req.CurrentTitle, req.TargetLevel, req.CurrentIndustry, req.TargetIndustry, req.TransferableSkills, req.TargetRole, req.TargetSeniority, req.TargetGeography).Scan(&updatedAt)
 	if err != nil {
 		log.Printf("handleUpdateProfile: failed to upsert profile: %v", err)
 		s.respondError(w, http.StatusInternalServerError, "Failed to update profile")
@@ -380,24 +389,9 @@ func (s *Server) handleAutopilotStart(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	reservationRef := "autopilot_res_" + uuid.NewString()
-	debited := false
-
-	if s.Billing != nil && billing.IsBillingEnabled() {
-		ok, _, err := s.Billing.DebitCredit(user.ID.String(), 1, reservationRef, "Autopilot run reservation")
-		if err != nil || !ok {
-			s.respondError(w, http.StatusPaymentRequired, "insufficient_credits")
-			return
-		}
-		debited = true
-	}
-
 	// Claim active run slot atomically in transaction
 	tx, err := s.DB.Conn.BeginTx(r.Context(), nil)
 	if err != nil {
-		if debited {
-			_, _ = s.Billing.RefundCredit(user.ID.String(), 1, reservationRef, "Autopilot reservation release")
-		}
 		s.respondError(w, http.StatusInternalServerError, "Database error")
 		return
 	}
@@ -405,16 +399,10 @@ func (s *Server) handleAutopilotStart(w http.ResponseWriter, r *http.Request) {
 
 	var activeCount int
 	if err := tx.QueryRowContext(r.Context(), "SELECT COUNT(*) FROM autopilot_runs WHERE user_id=$1 AND status IN ('queued', 'running')", user.ID).Scan(&activeCount); err != nil {
-		if debited {
-			_, _ = s.Billing.RefundCredit(user.ID.String(), 1, reservationRef, "Autopilot reservation release")
-		}
 		s.respondError(w, http.StatusInternalServerError, "Database error checking active runs")
 		return
 	}
 	if activeCount > 0 {
-		if debited {
-			_, _ = s.Billing.RefundCredit(user.ID.String(), 1, reservationRef, "Autopilot reservation release")
-		}
 		s.respondError(w, http.StatusConflict, "An autopilot run is already active. Please wait for it to complete.")
 		return
 	}
@@ -424,16 +412,10 @@ func (s *Server) handleAutopilotStart(w http.ResponseWriter, r *http.Request) {
 	var dbID int
 	query := `INSERT INTO autopilot_runs (run_id, user_id, config, status, progress, created_at, updated_at) VALUES ($1, $2, $3, 'queued', 0, NOW(), NOW()) RETURNING id`
 	if err := tx.QueryRowContext(r.Context(), query, provisionalRunID, user.ID, configJSON).Scan(&dbID); err != nil {
-		if debited {
-			_, _ = s.Billing.RefundCredit(user.ID.String(), 1, reservationRef, "Autopilot reservation release")
-		}
 		s.respondError(w, http.StatusInternalServerError, "Failed to claim autopilot run")
 		return
 	}
 	if err := tx.Commit(); err != nil {
-		if debited {
-			_, _ = s.Billing.RefundCredit(user.ID.String(), 1, reservationRef, "Autopilot reservation release")
-		}
 		s.respondError(w, http.StatusInternalServerError, "Failed to commit autopilot claim")
 		return
 	}
@@ -448,18 +430,12 @@ func (s *Server) handleAutopilotStart(w http.ResponseWriter, r *http.Request) {
 	result, err := s.AI.PostJSONWithHeaders("/api/v1/autopilot/run", pythonPayload, s.getXUserHeaders(r))
 	if err != nil {
 		log.Printf("handleAutopilotStart: AI call failed: %v", err)
-		if debited {
-			_, _ = s.Billing.RefundCredit(user.ID.String(), 1, reservationRef, "Autopilot launch failure compensation")
-		}
 		_, _ = s.DB.Conn.ExecContext(r.Context(), "UPDATE autopilot_runs SET status='failed', updated_at=NOW() WHERE id=$1", dbID)
 		s.respondError(w, http.StatusBadGateway, "Failed to start autopilot")
 		return
 	}
 	runID, _ := result["run_id"].(string)
 	if runID == "" {
-		if debited {
-			_, _ = s.Billing.RefundCredit(user.ID.String(), 1, reservationRef, "Autopilot invalid run_id compensation")
-		}
 		_, _ = s.DB.Conn.ExecContext(r.Context(), "UPDATE autopilot_runs SET status='failed', updated_at=NOW() WHERE id=$1", dbID)
 		s.respondError(w, http.StatusInternalServerError, "AI returned invalid run_id")
 		return
@@ -591,9 +567,9 @@ func (s *Server) handleGetAutopilotRun(w http.ResponseWriter, r *http.Request) {
 		if e, ok := pythonStatus["error"].(string); ok && e != "" {
 			run.Error = e
 		}
-		// Update DB with latest
-		_, _ = s.DB.Conn.ExecContext(r.Context(), `UPDATE autopilot_runs SET status=$1, progress=$2, current_step=$3, logs=$4, applications_created=$5, error=$6, updated_at=NOW() WHERE run_id=$7`,
-			run.Status, run.Progress, run.CurrentStep, run.Logs, run.ApplicationsCreated, run.Error, runID)
+		// Update DB with latest (scoped to authenticated user for defense-in-depth)
+		_, _ = s.DB.Conn.ExecContext(r.Context(), `UPDATE autopilot_runs SET status=$1, progress=$2, current_step=$3, logs=$4, applications_created=$5, error=$6, updated_at=NOW() WHERE run_id=$7 AND user_id=$8`,
+			run.Status, run.Progress, run.CurrentStep, run.Logs, run.ApplicationsCreated, run.Error, runID, user.ID)
 	}
 	// Fetch applications for this run
 	apps := []map[string]interface{}{}
@@ -1917,7 +1893,7 @@ func (s *Server) handleImportProfilePDF(w http.ResponseWriter, r *http.Request) 
 	// best-effort profile enrichment step, not the primary action of the
 	// request (the AI extraction itself, already error-handled above).
 	if headline, ok := result["headline"].(string); ok && headline != "" {
-		if _, execErr := s.DB.Conn.ExecContext(r.Context(), "UPDATE profiles SET headline=$1, updated_at=NOW() WHERE user_id=$2", headline, user.ID); execErr != nil {
+		if _, execErr := s.DB.Conn.ExecContext(r.Context(), "UPDATE profiles SET headline=$1, updated_at=NOW() WHERE id=$2", headline, user.ID); execErr != nil {
 			log.Printf("handleImportProfilePDF: failed to save headline: %v", execErr)
 		}
 	}
@@ -1929,8 +1905,7 @@ func (s *Server) handleImportProfilePDF(w http.ResponseWriter, r *http.Request) 
 			}
 		}
 		if len(skillStrings) > 0 {
-			jsonSkills, _ := json.Marshal(skillStrings)
-			if _, execErr := s.DB.Conn.ExecContext(r.Context(), "UPDATE profiles SET skills=$1, updated_at=NOW() WHERE user_id=$2", string(jsonSkills), user.ID); execErr != nil {
+			if _, execErr := s.DB.Conn.ExecContext(r.Context(), "UPDATE profiles SET skills=$1, updated_at=NOW() WHERE id=$2", models.StringSlice(skillStrings), user.ID); execErr != nil {
 				log.Printf("handleImportProfilePDF: failed to save skills: %v", execErr)
 			}
 		}

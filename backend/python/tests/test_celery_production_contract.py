@@ -4,6 +4,7 @@ from __future__ import annotations
 from app.celery_app import celery_app
 from app.tasks.automation import nightly_database_backup, run_standing_job_watches
 from app.tasks.automation_events import dispatch_events, emit_scheduled
+from app.tasks.billing import reconcile_verified_receipt_debit
 from app.tasks.delivery import dispatch_pending_messages
 from app.tasks.learning import run_preference_learning_all, run_preference_learning_task
 
@@ -40,6 +41,7 @@ def test_internal_worker_tasks_have_bounded_automatic_retries() -> None:
         run_preference_learning_all,
         run_standing_job_watches,
         nightly_database_backup,
+        reconcile_verified_receipt_debit,
     )
     for task in tasks:
         assert task.autoretry_for == (Exception,)

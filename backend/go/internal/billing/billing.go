@@ -636,7 +636,7 @@ func (b *BillingService) ProcessStripeCreditPackPayment(eventID, eventType, cust
 		_, err = tx.Exec(`
 			INSERT INTO public.credit_ledger (id, user_id, amount, type, description, reference_id, created_at)
 			VALUES ($1, $2::uuid, $3, 'purchase', $4, $5, NOW())
-			ON CONFLICT (user_id, reference_id) WHERE reference_id IS NOT NULL DO NOTHING
+			ON CONFLICT (user_id, reference_id, type) WHERE reference_id IS NOT NULL DO NOTHING
 		`, ledgerID, userID, pack.Credits, fmt.Sprintf("Purchased %s Pack (%d credits for $%.2f)", pack.Name, pack.Credits, pack.PriceUSD), sessionID)
 		if err != nil {
 			if strings.Contains(strings.ToLower(err.Error()), "duplicate key") || strings.Contains(strings.ToLower(err.Error()), "unique constraint") {
@@ -644,6 +644,18 @@ func (b *BillingService) ProcessStripeCreditPackPayment(eventID, eventType, cust
 			} else {
 				return false
 			}
+		}
+		_, err = tx.Exec(`
+			INSERT INTO public.credit_purchases (
+				user_id, pack_id, pack_name, credits, amount_cents, currency,
+				provider, provider_reference, status, created_at, updated_at
+			)
+			VALUES ($1::uuid, $2, $3, $4, $5, 'usd', 'stripe', $6, 'paid', NOW(), NOW())
+			ON CONFLICT (provider, provider_reference) WHERE provider_reference IS NOT NULL
+			DO UPDATE SET status = 'paid', updated_at = NOW()
+		`, userID, pack.ID, pack.Name, pack.Credits, pack.PriceCents, sessionID)
+		if err != nil {
+			return false
 		}
 		return tx.Commit() == nil
 	}

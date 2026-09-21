@@ -288,6 +288,7 @@ services:
       - ./volumes/db/init/33-20260815_06_omnisave_capture_provenance.sql:/docker-entrypoint-initdb.d/migrations/zz-33-20260815_06_omnisave_capture_provenance.sql:Z
       - ./volumes/db/init/34-20260817_resume_graph_owner.sql:/docker-entrypoint-initdb.d/migrations/zz-34-20260817_resume_graph_owner.sql:Z
       - ./volumes/db/init/35-20260817_stripe_webhook_events.sql:/docker-entrypoint-initdb.d/migrations/zz-35-20260817_stripe_webhook_events.sql:Z
+      - ./volumes/db/init/36-20260817_password_reset_token_hash.sql:/docker-entrypoint-initdb.d/migrations/zz-36-20260817_password_reset_token_hash.sql:Z
       - ./volumes/db/init/37-20260817_ai_provenance.sql:/docker-entrypoint-initdb.d/migrations/zz-37-20260817_ai_provenance.sql:Z
       - ./volumes/db/init/38-20260817_computer_control.sql:/docker-entrypoint-initdb.d/migrations/zz-38-20260817_computer_control.sql:Z
       - ./volumes/db/init/39-20260818_google_workspace.sql:/docker-entrypoint-initdb.d/migrations/zz-39-20260818_google_workspace.sql:Z
@@ -297,6 +298,7 @@ services:
       - ./volumes/db/init/43-20260822_saved_jobs_rls.sql:/docker-entrypoint-initdb.d/migrations/zz-43-20260822_saved_jobs_rls.sql:Z
       - ./volumes/db/init/44-20260823_external_research_runs.sql:/docker-entrypoint-initdb.d/migrations/zz-44-20260823_external_research_runs.sql:Z
       - ./volumes/db/init/45-20260824_omnisave_capture_runs.sql:/docker-entrypoint-initdb.d/migrations/zz-45-20260824_omnisave_capture_runs.sql:Z
+      - ./volumes/db/init/46-20260820_extension_session_handoff.sql:/docker-entrypoint-initdb.d/migrations/zz-46-20260820_extension_session_handoff.sql:Z
       - ./volumes/db/init/47-20260821_task_artifacts.sql:/docker-entrypoint-initdb.d/migrations/zz-47-20260821_task_artifacts.sql:Z
       - ./volumes/db/init/48-20260821_task_control_leases.sql:/docker-entrypoint-initdb.d/migrations/zz-48-20260821_task_control_leases.sql:Z
       - ./volumes/db/init/49-20260823_billing_credits.sql:/docker-entrypoint-initdb.d/migrations/zz-49-20260823_billing_credits.sql:Z
@@ -319,6 +321,9 @@ services:
       - ./volumes/db/init/66-20260903_run_checkpoints.sql:/docker-entrypoint-initdb.d/migrations/zz-66-20260903_run_checkpoints.sql:Z
       - ./volumes/db/init/67-20260907_secret_tables_service_role_only.sql:/docker-entrypoint-initdb.d/migrations/zz-67-20260907_secret_tables_service_role_only.sql:Z
       - ./volumes/db/init/68-20260913_reconcile_billing_receipt_schema.sql:/docker-entrypoint-initdb.d/migrations/zz-68-20260913_reconcile_billing_receipt_schema.sql:Z
+      - ./volumes/db/init/69-20260920_close_credit_purchase_fulfillment.sql:/docker-entrypoint-initdb.d/migrations/zz-69-20260920_close_credit_purchase_fulfillment.sql:Z
+      - ./volumes/db/init/82-20260912_browser_agent_run_type.sql:/docker-entrypoint-initdb.d/migrations/zz-82-20260912_browser_agent_run_type.sql:Z
+      - ./volumes/db/init/83-20260915_01_candidate_learning_loop.sql:/docker-entrypoint-initdb.d/migrations/zz-83-20260915_01_candidate_learning_loop.sql:Z
       - db-config:/etc/postgresql-custom
     healthcheck:
       test:
