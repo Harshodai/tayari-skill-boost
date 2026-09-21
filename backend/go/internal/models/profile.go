@@ -27,9 +27,6 @@ type Profile struct {
 	CurrentIndustry    string      `json:"current_industry,omitempty"`
 	TargetIndustry     string      `json:"target_industry,omitempty"`
 	TransferableSkills StringSlice `json:"transferable_skills,omitempty"`
-	TargetRole         string      `json:"target_role,omitempty"`
-	TargetSeniority    string      `json:"target_seniority,omitempty"`
-	TargetGeography    string      `json:"target_geography,omitempty"`
 	CreatedAt          time.Time   `json:"created_at"`
 	UpdatedAt          *time.Time  `json:"updated_at,omitempty"`
 }

@@ -1,13 +1,17 @@
 // Runs before `vite dev` and `vite build` (predev/prebuild hooks); writes public/sitemap.xml.
 
-import { writeFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { writeFileSync } from "fs";
+import { resolve } from "path";
 
-const root = fileURLToPath(new URL("..", import.meta.url));
 const BASE_URL = "https://tayari-skill-boost.lovable.app";
 
-const entries = [
+interface SitemapEntry {
+  path: string;
+  changefreq?: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
+  priority?: string;
+}
+
+const entries: SitemapEntry[] = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
   { path: "/pricing", changefreq: "weekly", priority: "0.9" },
   { path: "/checkout", changefreq: "monthly", priority: "0.7" },
@@ -24,7 +28,7 @@ const entries = [
   { path: "/privacy", changefreq: "yearly", priority: "0.3" },
 ];
 
-function generateSitemap(items) {
+function generateSitemap(items: SitemapEntry[]) {
   const urls = items.map((e) =>
     [
       `  <url>`,
@@ -45,5 +49,5 @@ function generateSitemap(items) {
   ].join("\n");
 }
 
-writeFileSync(resolve(root, "public/sitemap.xml"), generateSitemap(entries));
+writeFileSync(resolve("public/sitemap.xml"), generateSitemap(entries));
 console.log(`sitemap.xml written (${entries.length} entries)`);

@@ -61,14 +61,4 @@ export function trackAnalyticsEvent(eventName: string, payload?: Record<string, 
   if (process.env.NODE_ENV !== "production") {
     console.log(`[Analytics Event] ${eventName}`, payload || {});
   }
-  // Durable, candidate-scoped activation telemetry. Never block product work
-  // or include raw resume/job-description text in this payload.
-  if (typeof window !== "undefined") {
-    const sessionKey = "tayari_activation_session";
-    const sessionId = window.sessionStorage.getItem(sessionKey) || crypto.randomUUID();
-    window.sessionStorage.setItem(sessionKey, sessionId);
-    void import("@/api").then(({ recordActivationEvent }) =>
-      recordActivationEvent({ event_name: eventName, session_id: sessionId, metadata: payload || {} }).catch(() => undefined)
-    );
-  }
 }

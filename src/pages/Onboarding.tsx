@@ -10,7 +10,6 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
-import { trackAnalyticsEvent } from "@/config/activation";
 
 const STEP_LABELS = ["Your track", "Your targets", "Review & finish"] as const;
 import {
@@ -48,10 +47,7 @@ export default function Onboarding() {
   const [currentTitle, setCurrentTitle] = useState("");
   const [targetLevel, setTargetLevel] = useState("");
   const [currentIndustry, setCurrentIndustry] = useState("");
-	const [targetIndustry, setTargetIndustry] = useState("");
-	const [targetRole, setTargetRole] = useState("");
-	const [targetSeniority, setTargetSeniority] = useState("");
-	const [targetGeography, setTargetGeography] = useState("");
+  const [targetIndustry, setTargetIndustry] = useState("");
   const [transferableSkills, setTransferableSkills] = useState<string[]>([]);
   const [newSkillInput, setNewSkillInput] = useState("");
   const [hydration, setHydration] = useState<
@@ -69,10 +65,7 @@ export default function Onboarding() {
         if (draft.currentTitle) setCurrentTitle(draft.currentTitle);
         if (draft.targetLevel) setTargetLevel(draft.targetLevel);
         if (draft.currentIndustry) setCurrentIndustry(draft.currentIndustry);
-		if (draft.targetIndustry) setTargetIndustry(draft.targetIndustry);
-		if (draft.targetRole) setTargetRole(draft.targetRole);
-		if (draft.targetSeniority) setTargetSeniority(draft.targetSeniority);
-		if (draft.targetGeography) setTargetGeography(draft.targetGeography);
+        if (draft.targetIndustry) setTargetIndustry(draft.targetIndustry);
         if (Array.isArray(draft.transferableSkills) && draft.transferableSkills.length > 0) {
           setTransferableSkills(draft.transferableSkills);
         }
@@ -91,12 +84,9 @@ export default function Onboarding() {
           profile.transition_type ||
           profile.current_title ||
           profile.target_level ||
-			profile.current_industry ||
-			profile.target_industry ||
-			profile.target_role ||
-			profile.target_seniority ||
-			profile.target_geography ||
-			(profile.transferable_skills?.length ?? 0) > 0;
+          profile.current_industry ||
+          profile.target_industry ||
+          (profile.transferable_skills?.length ?? 0) > 0;
         if (!hasCareerFields) {
           setHydration("empty");
           return;
@@ -105,10 +95,7 @@ export default function Onboarding() {
         if (profile.current_title) setCurrentTitle(profile.current_title);
         if (profile.target_level) setTargetLevel(profile.target_level);
         if (profile.current_industry) setCurrentIndustry(profile.current_industry);
-		if (profile.target_industry) setTargetIndustry(profile.target_industry);
-		if (profile.target_role) setTargetRole(profile.target_role);
-		if (profile.target_seniority) setTargetSeniority(profile.target_seniority);
-		if (profile.target_geography) setTargetGeography(profile.target_geography);
+        if (profile.target_industry) setTargetIndustry(profile.target_industry);
         if (profile.transferable_skills?.length) setTransferableSkills(profile.transferable_skills);
         setHydration("loaded");
         setIsGatewayOffline(false);
@@ -126,24 +113,21 @@ export default function Onboarding() {
 
   // Auto-save draft changes to localStorage for offline drafting
   useEffect(() => {
-	    const draftPayload = {
-	      transitionType,
-	      currentTitle,
-	      targetLevel,
-	      currentIndustry,
-	      targetIndustry,
-	      targetRole,
-	      targetSeniority,
-	      targetGeography,
-	      transferableSkills,
+    const draftPayload = {
+      transitionType,
+      currentTitle,
+      targetLevel,
+      currentIndustry,
+      targetIndustry,
+      transferableSkills,
       updatedAt: new Date().toISOString(),
     };
-	    try {
-	      localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify(draftPayload));
-	    } catch {
-	      // Storage unavailable
-	    }
-	  }, [transitionType, currentTitle, targetLevel, currentIndustry, targetIndustry, targetRole, targetSeniority, targetGeography, transferableSkills]);
+    try {
+      localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify(draftPayload));
+    } catch {
+      // Storage unavailable
+    }
+  }, [transitionType, currentTitle, targetLevel, currentIndustry, targetIndustry, transferableSkills]);
 
   const savedFieldsList = useMemo(() => {
     const list: string[] = [];
@@ -181,26 +165,17 @@ export default function Onboarding() {
     setTransferableSkills(transferableSkills.filter((s) => s !== skillToRemove));
   };
 
-	const finish = async () => {
-		setValidationError(null);
-		setSaveError(null);
-		if (!targetRole.trim() || !targetSeniority.trim() || !targetGeography.trim()) {
-			setValidationError("Choose a target role, seniority, and geography before launching your dashboard.");
-			setStep(1);
-			return;
-		}
-		trackAnalyticsEvent("focused_onboarding_completed", { target_role: targetRole, target_seniority: targetSeniority, target_geography: targetGeography });
+  const finish = async () => {
+    setValidationError(null);
+    setSaveError(null);
 
     const payload = {
       transitionType,
       currentTitle,
-		  targetLevel,
-		  currentIndustry,
-		  targetIndustry,
-		  targetRole,
-		  targetSeniority,
-		  targetGeography,
-		  transferableSkills,
+      targetLevel,
+      currentIndustry,
+      targetIndustry,
+      transferableSkills,
       completedAt: new Date().toISOString(),
     };
 
@@ -224,13 +199,10 @@ export default function Onboarding() {
       await updateProfile({
         transition_type: transitionType,
         current_title: currentTitle,
-		  target_level: targetLevel,
-		  current_industry: currentIndustry,
-		  target_industry: targetIndustry,
-		  transferable_skills: transferableSkills,
-		  target_role: targetRole,
-		  target_seniority: targetSeniority,
-		  target_geography: targetGeography,
+        target_level: targetLevel,
+        current_industry: currentIndustry,
+        target_industry: targetIndustry,
+        transferable_skills: transferableSkills,
       });
       setIsGatewayOffline(false);
     } catch (err: any) {
@@ -424,21 +396,9 @@ export default function Onboarding() {
                 <GitBranch className="w-6 h-6 text-primary" /> Select Your Career Transition Track
               </CardTitle>
               <CardDescription className="text-muted-foreground">
-	                Choose the transition path that matches your current goal to customize agent algorithms.
-	              </CardDescription>
-	            </CardHeader>
-
-	            <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 space-y-4">
-	              <div>
-	                <h3 className="font-semibold">Start with one target</h3>
-	                <p className="text-xs text-muted-foreground">These three choices focus every recommendation, experiment, and generated application.</p>
-	              </div>
-	              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-	                <div className="space-y-2"><label className="text-xs font-semibold">Target role <span className="text-destructive">*</span></label><Input data-testid="input-target-role" placeholder="e.g. Product Manager" value={targetRole} onChange={(e) => setTargetRole(e.target.value)} /></div>
-	                <div className="space-y-2"><label className="text-xs font-semibold">Seniority <span className="text-destructive">*</span></label><select data-testid="select-target-seniority" value={targetSeniority} onChange={(e) => setTargetSeniority(e.target.value)} className="h-10 w-full rounded-md border border-border bg-card px-3 text-sm"><option value="">Select seniority</option><option>Entry level</option><option>Mid-level</option><option>Senior</option><option>Staff / Lead</option><option>Manager</option><option>Director+</option></select></div>
-	                <div className="space-y-2"><label className="text-xs font-semibold">Geography <span className="text-destructive">*</span></label><Input data-testid="input-target-geography" placeholder="e.g. Bengaluru / Remote" value={targetGeography} onChange={(e) => setTargetGeography(e.target.value)} /></div>
-	              </div>
-	            </div>
+                Choose the transition path that matches your current goal to customize agent algorithms.
+              </CardDescription>
+            </CardHeader>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
               {/* Branch 1: Same Domain */}
@@ -489,7 +449,7 @@ export default function Onboarding() {
             </div>
 
             <div className="flex justify-end pt-4">
-	              <Button onClick={() => setStep(2)} disabled={!targetRole.trim() || !targetSeniority || !targetGeography.trim()} className="bg-primary hover:bg-primary/90 font-semibold px-6">
+              <Button onClick={() => setStep(2)} className="bg-primary hover:bg-primary/90 font-semibold px-6">
                 Next: Role Configuration <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </div>

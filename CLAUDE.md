@@ -17,7 +17,7 @@ React + TS + Vite + Tailwind + shadcn/ui (frontend) · Go + Chi (API gateway: au
 - `docker compose --profile dev up -d --build` — full stack, including the Supabase stack (no `--profile` of its own, always on). Host ports: frontend 8083, Go 8085, Python 8002, Ollama 11435, Supabase Kong `KONG_HTTP_PORT` in `supabase-local/.env` (default 8000), Supabase Studio 3001, Supabase Postgres `SUPABASE_DB_PORT` in `supabase-local/.env` (default 54329). All of these are Compose `${VAR:-default}` — every one is overridable from its `.env` file (root for app services, `supabase-local/.env` for Supabase ones; see README.md's Ports table) if it collides with another project on the machine, no tracked file edits needed. **The `--profile` flag is required for root services** — every one declares one; a bare `docker compose up -d` starts zero of them, silently. `.env.example` sets `COMPOSE_PROFILES=dev` so a plain `docker compose up -d --build` also works once copied to `.env`.
 - **Two `.env` files needed**: `cp .env.example .env && cp supabase-local/.env.example supabase-local/.env`. `POSTGRES_PASSWORD` and `JWT_SECRET` MUST be identical across both — Compose resolves each file's `${VAR}` against its own env file, so these are two independent values that silently diverge otherwise. A JWT_SECRET mismatch doesn't error; every login just looks like an invalid token (GoTrue signs with supabase-local's secret, Go verifies with root's).
 - Health check: `curl localhost:8085/api/health` and `curl localhost:8002/health`.
-- Frontend only: `bun run dev` (Vite :8080) · `bun run build` · `bun run lint`. Note: `bun run test` runs vitest with full test suite across `src/**/*.test.{ts,tsx}`, not just ResumeGraph. `bun run test:e2e` = Playwright.
+- Frontend only: `bun run dev` (Vite :8080) · `bun run build` · `bun run lint`. Note: `bun run test` runs ONLY the hardcoded `ResumeGraph*` tests (see package.json), not the full suite — don't read its green as "frontend passes". `bun run test:e2e` = Playwright.
 - Go: `cd backend/go && go test ./...`. Python evals: see `backend/python/CLAUDE.md`.
 
 # Conventions
@@ -71,17 +71,6 @@ The host is not HA. Playwright/Chromium and Celery are memory-heavy, so keep con
 
 ## Release gates and permissions
 
-`bun run security:production` must pass with zero unresolved critical/high findings. Never update the baseline to force green. The gate passes with zero unresolved critical/high database findings (remediated in commit d37242c). Before launch, run Python, Go, frontend, migration, two-user ownership, queue outage, handoff expiry/replay, browser cancellation, redacted-log, backup/restore, and staging smoke tests.
+`bun run security:production` must pass with zero unresolved critical/high findings. Never update the baseline to force green. The current repository still reports 41 critical and 72 high database findings. Before launch, run Python, Go, frontend, migration, two-user ownership, queue outage, handoff expiry/replay, browser cancellation, redacted-log, backup/restore, and staging smoke tests.
 
 Stage only intended files and inspect `git status`, `git diff --check`, staged names, tests, and remote state before pushing. If GitHub refuses a workflow update because the token lacks `workflows` permission, record the limitation and do not claim the workflow was pushed; push non-workflow files separately only when that is explicitly acceptable.
-
-## Operational Learnings & CI Reliability (2026-09-20)
-
-- **Celery Task Module Integrity**: Every module listed in `celery_app.py` (`include=[...]`) or beat schedule must have a corresponding physical file on disk (e.g. `app.tasks.omnisave_rss`). A missing module causes Celery beat/worker to exit with code 1 during startup, killing `docker compose --profile dev up -d --wait` in E2E.
-- **Frontend Build Toolchain Portability**: Never invoke platform-specific binaries like `bun` in `prebuild` scripts (`package.json`). Scripts like `generate-sitemap.mjs` must run using universal `node` to work seamlessly across CI runners (which use Node/pnpm) and local environments.
-- **Dependency Audit Zero-Tolerance**: Keep `pip-audit --strict` clean. Avoid unnecessary dependencies for trivial operations (e.g., avoid `nltk` just for English stopwords; use hardcoded sets in `ats_engine.py` to eliminate unpatched advisories like `PYSEC-2026-3740`).
-- **Secret-Bearing Tables**: Tables storing sensitive tokens or credentials (`api_keys`, `password_reset_tokens`, `oauth_states`) must be strictly `service_role`-only. Revoke `SELECT`, `INSERT`, `UPDATE`, `DELETE` from `anon` and `authenticated`. Protect with `USING (false)` deny-all RLS policies. The frontend interacts with these resources exclusively through authenticated Go API gateway endpoints.
-- **SAST Scan Hygiene (Bandit)**:
-  - Avoid dynamic string-interpolated queries (`f"UPDATE ... {where_clause}"`) even with static strings; prefer branching on static query literals to eliminate `B608` alerts.
-  - Guard `urllib.request.urlopen` with explicit URL scheme validation (`http://`, `https://`) and appropriate `# nosec B310` annotations.
-- **Ruff & AST Import Discipline**: Whenever editing global exception handling or service layers, run `ruff check --select E4,E7,E9,F` locally to verify no undefined names (`F821`) escape into CI.

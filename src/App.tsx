@@ -6,7 +6,6 @@ import { BrowserRouter, Routes, Route, Navigate, useNavigate } from "react-route
 import { RouteAnalytics } from "@/components/analytics/RouteAnalytics";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
-import { FocusedTargetRoute } from "@/components/FocusedTargetRoute";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { features } from "@/config/features";
 import { ScrollToTop } from "@/components/ui/ScrollToTop";
@@ -264,9 +263,9 @@ const App = () => (
               <Route
                 path="/dashboard"
                 element={
-	                  <ProtectedRoute>
-	                    <FocusedTargetRoute><Dashboard /></FocusedTargetRoute>
-	                  </ProtectedRoute>
+                  <ProtectedRoute>
+                    <Dashboard />
+                  </ProtectedRoute>
                 }
               />
               <Route

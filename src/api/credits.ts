@@ -47,10 +47,9 @@ export interface CreditPack {
   id: string;
   name: string;
   credits: number;
-  price: number;
+  price_usd: number;
+  price_cents: number;
   description?: string;
-  popular?: boolean;
-  best_value?: boolean;
 }
 
 function toNumber(value: unknown, fallback = 0): number {
@@ -107,6 +106,15 @@ export async function listCreditPurchases(limit = 25): Promise<CreditPurchase[]>
     .limit(limit);
   if (error) return [];
   return (data ?? []) as unknown as CreditPurchase[];
+}
+
+export async function listCreditPacks(): Promise<CreditPack[]> {
+  const response = await apiFetch<{ packs?: CreditPack[] } | CreditPack[]>("/v1/billing/credits/packs");
+  const packs = Array.isArray(response) ? response : response?.packs;
+  if (!Array.isArray(packs) || packs.length === 0) {
+    throw new Error("Credit packs are unavailable right now.");
+  }
+  return packs;
 }
 
 export interface CheckoutStartResult {

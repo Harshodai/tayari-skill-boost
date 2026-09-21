@@ -712,15 +712,10 @@ async def run_autopilot(
                     form_fields=form_fields,
                 )
                 # ---- ATS TIER GATE (P3 / Q8.7) -------------------------------
-                # Tier the URL before any submit decision. No major ATS offers a
-                # sanctioned third-party submission API; treating Workday and
-                # Greenhouse identically forces a choice between over-submitting
-                # to hostile portals (ban risk) and under-submitting to friendly
-                # ones (lost volume). The tier decides what "approved" may do:
-                #   friendly       -> auto-submit when approved (existing flow)
-                #   difficult       -> prepare only; never auto-submit (draft)
-                #   do_not_submit  -> skip the submit entirely; save the package
-                #   unknown vendor -> safe default = prepare only
+                # Tier the URL before preparation. No tier permits final-submit
+                # automation: friendly portals can receive a prepared handoff,
+                # difficult/unknown portals remain prepare-only, and blocked
+                # vendors are skipped entirely.
                 job_url = job.get("url")
                 tier = _tier_for_url(job_url)
                 if _should_skip_ats(job_url):

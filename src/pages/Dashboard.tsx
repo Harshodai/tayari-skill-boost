@@ -57,7 +57,6 @@ import { buildApplyChain } from "@/lib/automation/applyChain";
 import { toast } from "sonner";
 import { WelcomeTour } from "@/components/onboarding/WelcomeTour";
 import { TASK_RECIPES } from "@/lib/agent/taskRecipes";
-import { JobSearchExperimentCard } from "@/components/career/JobSearchExperimentCard";
 
 
 const COMMAND_CENTER_TOOLS = [
@@ -275,15 +274,6 @@ const Dashboard = () => {
             {/* Funnel Stepper */}
             <FunnelStepper currentStepId={currentStepId} completedStepIds={completedStepIds} className="mb-6" />
 
-            {/* Build–Measure–Learn loop: keep the broad product focused on one measurable next step. */}
-            <JobSearchExperimentCard
-              analyses={analyses.length}
-              savedJobs={savedJobs.length}
-              applied={funnel.applied ?? 0}
-              interviews={funnel.interview ?? interviews.length}
-              offers={funnel.offer ?? 0}
-              latestScore={latestScore}
-            />
 
             {/* Continue where you left off CTA */}
             {(runs.length > 0 || analyses.length > 0) && (

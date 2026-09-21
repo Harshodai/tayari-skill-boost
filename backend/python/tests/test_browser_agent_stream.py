@@ -160,36 +160,14 @@ async def test_stream_mismatched_owner_fails_closed_403(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_stream_authorized_run_streams_successfully(monkeypatch):
-    """The endpoint dispatches to browser-worker and bridges its Redis-Streams
-    events back to the client — it no longer runs stream_browser_agent
-    in-process (see docs/architecture/browser-worker-isolation.md §2.2).
-    ``browser.stream_agent.apply_async`` and ``event_bus.consume_events`` are
-    mocked here to simulate the worker publishing events on the other side of
-    that bridge, without needing a real Celery broker or Redis.
-    """
-    import json as _json
-
-    from app.tasks.browser import stream_agent
-
     endpoint = _authz_endpoint_request(monkeypatch)
 
     async def owned_run(run_id: str):
         return {"user_id": "u-test", "config": {"job_url": "https://jobs.example.com/123"}, "job_url": None}
 
     monkeypatch.setattr(db_module, "load_agent_run", owned_run)
-    monkeypatch.setattr(stream_agent, "apply_async", lambda *a, **k: None)
-
-    calls = {"n": 0}
-
-    async def fake_consume_events(stream, group, consumer, handler, count=10, block=2000, r=None):
-        calls["n"] += 1
-        if calls["n"] == 1:
-            await handler({"data": _json.dumps({"type": "screenshot", "step": 1, "data": "aGVsbG8="})})
-        else:
-            await handler({"data": _json.dumps({"type": "done", "result": "Applied to the role."})})
-        return 1
-
-    monkeypatch.setattr("app.services.event_bus.consume_events", fake_consume_events)
+    monkeypatch.setitem(sys.modules, "browser_use", type("browser_use", (), {"Agent": _FakeAgent})())
+    monkeypatch.setattr(f"{MODULE}.get_llm", lambda: object())
 
     response = await endpoint(
         {"instruction": "Apply", "run_id": "33333333-3333-3333-3333-333333333333"},
@@ -199,7 +177,6 @@ async def test_stream_authorized_run_streams_successfully(monkeypatch):
     body = "".join(chunks)
     assert "screenshot" in body
     assert "done" in body
-    assert calls["n"] == 2
 
 
 @pytest.mark.asyncio

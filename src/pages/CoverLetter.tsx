@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { AppShell } from "@/components/layout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
@@ -21,12 +21,13 @@ import {
   Loader2,
   Sparkles,
   Check,
+  Building2,
   Briefcase,
   ArrowLeft,
+  UserCheck,
+  BookOpen,
 } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
-import { GenerationEvidenceReceipt } from "@/components/career/GenerationEvidenceReceipt";
-import { trackAnalyticsEvent } from "@/config/activation";
 
 const SAMPLE_COVER_ROLES = [
   {
@@ -144,7 +145,6 @@ export const CoverLetter = () => {
         personal_notes: personalNotes,
       });
       setGenerated(result.cover_letter || "");
-      trackAnalyticsEvent("first_tailor", { artifact_type: "cover_letter", has_resume_evidence: Boolean(resumeText) });
       toast.success("Cover letter generated!");
     } catch (err: any) {
       toast.error(err.message || "Generation failed");
@@ -328,7 +328,7 @@ export const CoverLetter = () => {
           </div>
 
           {/* Output Preview */}
-          <div className="space-y-6">
+          <div>
             <Card className="h-full flex flex-col shadow-sm">
               <CardHeader className="pb-3 border-b border-border/40 flex flex-row items-center justify-between">
                 <CardTitle className="text-base flex items-center gap-2">
@@ -369,17 +369,6 @@ export const CoverLetter = () => {
                 )}
               </CardContent>
             </Card>
-
-            {generated && (
-              <GenerationEvidenceReceipt
-                artifactType="cover_letter"
-                artifactId={undefined}
-                targetRole={jobTitle}
-                companyName={companyName}
-                jobDescription={jobDescription}
-                candidateEvidence={resumeText}
-              />
-            )}
           </div>
         </div>
       </div>

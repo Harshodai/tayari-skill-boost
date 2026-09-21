@@ -13,11 +13,8 @@ class FakeRedisPipeline:
         self.key = None
 
     def incr(self, key):
-        return self.incrby(key, 1)
-
-    def incrby(self, key, amount):
         self.key = key
-        self.counts[key] = self.counts.get(key, 0) + amount
+        self.counts[key] = self.counts.get(key, 0) + 1
         return self
 
     def expire(self, _key, _seconds):

@@ -50,7 +50,6 @@ from pydantic import BaseModel, ValidationError
 
 import httpx
 
-from app.config import settings
 from app.services.hermes import config as hermes_config
 from app.services.ai_orchestration import SUPPORTED_TIERS, normalize_tier
 from app.services.pii_scrubber import scrub as _scrub_pii
@@ -136,79 +135,6 @@ class DailyCostTracker:
 daily_cost_tracker = DailyCostTracker()
 
 
-# ---------------------------------------------------------------------------
-# Real pre-flight daily token budget enforcement (2026-09-12)
-#
-# DailyCostTracker above is per-process, in-memory state — with multiple
-# uvicorn/Celery worker processes it cannot be a real cap (each process has
-# its own independent counter), and it only ever logs on "exceeded," never
-# blocks (see its call site in llm_complete). automation_engine.py's
-# check_daily_llm_budget_async already solved the real (Redis-backed,
-# cross-process, fail-closed-in-production) version of this problem, but
-# only for AutoPilot's one-time pipeline-start estimate — every other AI
-# endpoint that calls llm_complete() directly had no enforcement at all.
-#
-# This reuses the same underlying primitive (OperationBudget, already
-# registered as FastAPI middleware in main.py for per-minute request-rate
-# limiting) rather than inventing a second parallel mechanism, via the new
-# consume_amount() method (a generalization of consume() to arbitrary-size
-# units, needed because one LLM call can consume thousands of token units
-# at once, not just one request).
-#
-# Deliberately authenticated-users-only: llm_complete() has no access to
-# the caller's IP (that's only available at the ASGI/request layer, several
-# call-levels above this low-level utility), and a shared "anonymous"
-# bucket would let one abusive IP exhaust budget for every other anonymous
-# caller. Anonymous abuse is already bounded by OperationBudgetMiddleware's
-# existing per-minute, per-IP rate limit (main.py) — the correct backstop
-# for a caller with no stable identity, not a second daily-total mechanism.
-# ---------------------------------------------------------------------------
-
-DEFAULT_LLM_DAILY_TOKEN_BUDGET = int(
-    os.getenv("LLM_DAILY_TOKEN_BUDGET") or getattr(settings, "llm_daily_token_budget", 200_000)
-)
-
-_llm_token_budget: Any = None
-
-
-def _get_llm_token_budget():
-    """Lazily build the module-level OperationBudget for llm_daily_tokens.
-
-    Lazy so importing llm_service never touches Redis at import time (tests
-    import this module in environments with no REDIS_URL at all), matching
-    automation_engine's own _DAILY_LLM_BUDGET lazy-init pattern.
-    """
-    global _llm_token_budget
-    if _llm_token_budget is None:
-        from app.middleware.operation_budget import BudgetRule, OperationBudget
-
-        production = os.getenv("ENV", "development").lower() == "production"
-        redis_url = os.getenv("REDIS_URL", "").strip()
-        _llm_token_budget = OperationBudget(
-            rules={"llm_daily_tokens": BudgetRule(DEFAULT_LLM_DAILY_TOKEN_BUDGET, 86_400)},
-            redis_url=redis_url or None,
-            fail_closed=production,
-        )
-    return _llm_token_budget
-
-
-async def check_llm_daily_budget(user_id: Optional[str], estimated_tokens: int) -> bool:
-    """Pre-flight daily token budget check. No-ops (returns True) for
-    anonymous callers — see the module-level comment above for why."""
-    if not user_id or not str(user_id).strip():
-        return True
-    from app.middleware.operation_budget import OperationBudgetUnavailable
-
-    budget = _get_llm_token_budget()
-    try:
-        return await budget.consume_amount("llm_daily_tokens", f"user:{user_id}", max(0, estimated_tokens))
-    except OperationBudgetUnavailable:
-        # fail_closed is only True in production with Redis reachable at
-        # init; if we get here in production, Redis genuinely dropped mid
-        # session — deny admission rather than silently uncapping spend.
-        return not budget.fail_closed
-
-
 # Holds references to fire-and-forget background tasks (privacy ledger writes)
 # so they aren't garbage-collected mid-execution — asyncio only holds a weak
 # reference to a task once nothing else refers to it.
@@ -224,17 +150,6 @@ class LLMNotConfiguredError(RuntimeError):
 
     Callers (FastAPI route handlers) should catch this and return HTTP 503
     so users see an honest error rather than fabricated data.
-    """
-
-
-class LLMBudgetExceededError(RuntimeError):
-    """Raised when an authenticated user's daily LLM token budget is spent.
-
-    Mapped to HTTP 429 by a single global FastAPI exception handler
-    (app/main.py, registered next to RateLimitExceeded's own handler) rather
-    than a per-endpoint try/except — llm_complete() is called from dozens of
-    route files, and this way every one of them gets correct behavior
-    automatically instead of needing an individual update.
     """
 
 
@@ -697,19 +612,6 @@ async def llm_complete(
     scrubbed_fields = scrubbed_user + [f for f in scrubbed_system if f not in scrubbed_user]
     if scrubbed_fields:
         logger.info("PII scrubbed before LLM call: %s", ",".join(scrubbed_fields))
-
-    # Real pre-flight daily budget enforcement — see the module-level
-    # comment near DEFAULT_LLM_DAILY_TOKEN_BUDGET for why this exists
-    # alongside DailyCostTracker (which only logs) and
-    # automation_engine.check_daily_llm_budget_async (which only gates
-    # AutoPilot's own pipeline-start estimate, not calls made through here).
-    estimated_call_tokens = estimate_tokens(system_message_out) + estimate_tokens(user_message_out) + max_tokens
-    if not await check_llm_daily_budget(_user_id, estimated_call_tokens):
-        metrics.record_cost_budget_exceeded()
-        raise LLMBudgetExceededError(
-            f"Daily LLM token budget exceeded for user={_user_id}."
-        )
-
     start_time = time.perf_counter()
     try:
         result = await provider.complete(system_message_out, user_message_out,

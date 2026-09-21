@@ -111,13 +111,10 @@ export interface Profile {
   transition_type?: "same_domain" | "cross_domain";
   current_title?: string;
   target_level?: string;
-	current_industry?: string;
-	target_industry?: string;
-	transferable_skills?: string[];
-	target_role?: string;
-	target_seniority?: string;
-	target_geography?: string;
-	created_at: string;
+  current_industry?: string;
+  target_industry?: string;
+  transferable_skills?: string[];
+  created_at: string;
   updated_at?: string;
 }
 

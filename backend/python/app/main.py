@@ -11,11 +11,8 @@ from contextlib import asynccontextmanager
 from typing import Any, Optional
 
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Query, Request, Depends
-from fastapi.exceptions import RequestValidationError
-from fastapi.exception_handlers import http_exception_handler, request_validation_exception_handler
 from fastapi.responses import StreamingResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
-from starlette.exceptions import HTTPException as StarletteHTTPException
 from pydantic import BaseModel
 
 from slowapi import Limiter, _rate_limit_exceeded_handler
@@ -93,7 +90,7 @@ from app.services.circuit_breaker import circuit_breaker
 from app.guardrails import PipelineGate
 from app.telemetry import stage_complete, stage_fail
 from app.telemetry.product_events import ProductEventError, record_product_event
-from app.services.llm_service import active_engine, llm_complete, llm_json, LLMNotConfiguredError, LLMBudgetExceededError
+from app.services.llm_service import active_engine, llm_complete, llm_json, LLMNotConfiguredError
 from app.services.one_shot_engine import OneShotRequest
 from app.services.communication import CommunicationGenerator
 from app.services.interview_ai import InterviewPrepGenerator
@@ -193,30 +190,6 @@ app.add_middleware(InternalGatewayMiddleware)
 app.add_middleware(RequestTelemetryMiddleware)
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
-@app.exception_handler(LLMBudgetExceededError)
-async def _llm_budget_exceeded_handler(request: Request, exc: LLMBudgetExceededError):
-    # Global handler rather than a per-endpoint try/except: llm_complete()
-    # is called from dozens of route files, and this way every one of them
-    # gets a real 429 automatically instead of an unhandled 500 falling
-    # through to global_exception_handler below.
-    return JSONResponse(
-        status_code=429,
-        content={"error": "llm_daily_budget_exceeded", "detail": str(exc)},
-        headers={"Retry-After": "3600"},
-    )
-
-
-@app.exception_handler(Exception)
-async def global_exception_handler(request: Request, exc: Exception):
-    if isinstance(exc, (HTTPException, StarletteHTTPException)):
-        return await http_exception_handler(request, exc)
-    if isinstance(exc, RequestValidationError):
-        return await request_validation_exception_handler(request, exc)
-    logger.error("Unhandled exception: %s", exc, exc_info=True)
-    return JSONResponse(
-        status_code=500,
-        content={"detail": "Internal Server Error"},
-    )
 # Read CORS origins from environment variable (comma-separated)
 # Default includes common development origins only
 _default_origins = [

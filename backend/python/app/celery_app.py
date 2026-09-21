@@ -21,19 +21,7 @@ celery_app = Celery(
     "tayari",
     broker=REDIS_URL,
     backend=REDIS_URL,
-    include=[
-        "app.tasks.scraping",
-        "app.tasks.external_research",
-        "app.tasks.automation",
-        "app.tasks.agent_automation",
-        "app.tasks.automation_events",
-        "app.tasks.learning",
-        "app.tasks.delivery",
-        "app.tasks.task_control",
-        "app.tasks.omnisave_rss",
-        "app.tasks.browser",
-        "app.tasks.billing",
-    ],
+    include=["app.tasks.scraping", "app.tasks.external_research", "app.tasks.automation", "app.tasks.agent_automation", "app.tasks.automation_events", "app.tasks.learning", "app.tasks.delivery", "app.tasks.task_control", "app.tasks.billing"],
 )
 
 celery_app.conf.update(
@@ -46,25 +34,6 @@ celery_app.conf.update(
     task_reject_on_worker_lost=True,
     task_track_started=True,
     task_default_queue="tayari",
-    # Interactive browser-automation tasks are physically isolated in the
-    # `browser-worker` container (docs/architecture/browser-worker-isolation.md)
-    # and must never land on `celery-worker`'s `tayari` queue, or a flood of
-    # browser runs would starve autopilot/scheduling tasks sharing that queue.
-    task_routes={"browser.*": {"queue": "browser"}},
-    # Redis transport's default visibility_timeout is 3600s (1 hour) — a
-    # worker killed hard (SIGKILL, not a graceful SIGTERM Celery can catch
-    # and explicitly reject) leaves its unacked message invisible to every
-    # other worker for up to that long, since task_acks_late's redelivery
-    # depends entirely on the broker noticing the timeout, not on
-    # task_reject_on_worker_lost (that signal never fires for a hard kill —
-    # there's no process left to receive it). Live-verified against a real
-    # `docker kill -s SIGKILL` on browser-worker mid-run
-    # (docs/architecture/browser-worker-isolation.md §5 "blast radius"): the
-    # orphaned task sat unacked with zero redelivery for the client's entire
-    # bounded wait. Must stay > task_time_limit (900s below) — Celery's own
-    # documented invariant — or a still-legitimately-running task's message
-    # could be redelivered and executed twice before it finishes.
-    broker_transport_options={"visibility_timeout": 1100},
     worker_prefetch_multiplier=1,
     task_time_limit=900,
     task_soft_time_limit=720,

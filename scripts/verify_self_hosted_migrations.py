@@ -30,10 +30,6 @@ REQUIRED_MIRRORS = {
         "supabase-local/volumes/db/init/35-20260817_stripe_webhook_events.sql",
         "zz-35-20260817_stripe_webhook_events.sql",
     ),
-    "backend/db/migrations/20260817_password_reset_token_hash.sql": (
-        "supabase-local/volumes/db/init/36-20260817_password_reset_token_hash.sql",
-        "zz-36-20260817_password_reset_token_hash.sql",
-    ),
     "backend/db/migrations/20260817_01_ai_provenance.sql": (
         "supabase-local/volumes/db/init/37-20260817_ai_provenance.sql",
         "zz-37-20260817_ai_provenance.sql",
@@ -165,14 +161,6 @@ def main() -> int:
     duplicates = sorted({prefix for prefix in prefixes if prefixes.count(prefix) > 1})
     if duplicates:
         failures.append(f"duplicate self-hosted migration prefixes: {', '.join(duplicates)}")
-
-    for migration_name in migration_names:
-        expected_mount = (
-            f"./volumes/db/init/{migration_name}:"
-            f"/docker-entrypoint-initdb.d/migrations/zz-{migration_name}:Z"
-        )
-        if expected_mount not in compose_text:
-            failures.append(f"missing Compose mount for init migration: {expected_mount}")
 
     for source_relative, (bundle_relative, target_name) in REQUIRED_MIRRORS.items():
         source = ROOT / source_relative

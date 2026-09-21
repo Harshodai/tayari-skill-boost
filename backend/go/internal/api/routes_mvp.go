@@ -389,24 +389,9 @@ func (s *Server) handleAutopilotStart(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	reservationRef := "autopilot_res_" + uuid.NewString()
-	debited := false
-
-	if s.Billing != nil && billing.IsBillingEnabled() {
-		ok, _, err := s.Billing.DebitCredit(user.ID.String(), 1, reservationRef, "Autopilot run reservation")
-		if err != nil || !ok {
-			s.respondError(w, http.StatusPaymentRequired, "insufficient_credits")
-			return
-		}
-		debited = true
-	}
-
 	// Claim active run slot atomically in transaction
 	tx, err := s.DB.Conn.BeginTx(r.Context(), nil)
 	if err != nil {
-		if debited {
-			_, _ = s.Billing.RefundCredit(user.ID.String(), 1, reservationRef, "Autopilot reservation release")
-		}
 		s.respondError(w, http.StatusInternalServerError, "Database error")
 		return
 	}
@@ -414,16 +399,10 @@ func (s *Server) handleAutopilotStart(w http.ResponseWriter, r *http.Request) {
 
 	var activeCount int
 	if err := tx.QueryRowContext(r.Context(), "SELECT COUNT(*) FROM autopilot_runs WHERE user_id=$1 AND status IN ('queued', 'running')", user.ID).Scan(&activeCount); err != nil {
-		if debited {
-			_, _ = s.Billing.RefundCredit(user.ID.String(), 1, reservationRef, "Autopilot reservation release")
-		}
 		s.respondError(w, http.StatusInternalServerError, "Database error checking active runs")
 		return
 	}
 	if activeCount > 0 {
-		if debited {
-			_, _ = s.Billing.RefundCredit(user.ID.String(), 1, reservationRef, "Autopilot reservation release")
-		}
 		s.respondError(w, http.StatusConflict, "An autopilot run is already active. Please wait for it to complete.")
 		return
 	}
@@ -433,16 +412,10 @@ func (s *Server) handleAutopilotStart(w http.ResponseWriter, r *http.Request) {
 	var dbID int
 	query := `INSERT INTO autopilot_runs (run_id, user_id, config, status, progress, created_at, updated_at) VALUES ($1, $2, $3, 'queued', 0, NOW(), NOW()) RETURNING id`
 	if err := tx.QueryRowContext(r.Context(), query, provisionalRunID, user.ID, configJSON).Scan(&dbID); err != nil {
-		if debited {
-			_, _ = s.Billing.RefundCredit(user.ID.String(), 1, reservationRef, "Autopilot reservation release")
-		}
 		s.respondError(w, http.StatusInternalServerError, "Failed to claim autopilot run")
 		return
 	}
 	if err := tx.Commit(); err != nil {
-		if debited {
-			_, _ = s.Billing.RefundCredit(user.ID.String(), 1, reservationRef, "Autopilot reservation release")
-		}
 		s.respondError(w, http.StatusInternalServerError, "Failed to commit autopilot claim")
 		return
 	}
@@ -457,18 +430,12 @@ func (s *Server) handleAutopilotStart(w http.ResponseWriter, r *http.Request) {
 	result, err := s.AI.PostJSONWithHeaders("/api/v1/autopilot/run", pythonPayload, s.getXUserHeaders(r))
 	if err != nil {
 		log.Printf("handleAutopilotStart: AI call failed: %v", err)
-		if debited {
-			_, _ = s.Billing.RefundCredit(user.ID.String(), 1, reservationRef, "Autopilot launch failure compensation")
-		}
 		_, _ = s.DB.Conn.ExecContext(r.Context(), "UPDATE autopilot_runs SET status='failed', updated_at=NOW() WHERE id=$1", dbID)
 		s.respondError(w, http.StatusBadGateway, "Failed to start autopilot")
 		return
 	}
 	runID, _ := result["run_id"].(string)
 	if runID == "" {
-		if debited {
-			_, _ = s.Billing.RefundCredit(user.ID.String(), 1, reservationRef, "Autopilot invalid run_id compensation")
-		}
 		_, _ = s.DB.Conn.ExecContext(r.Context(), "UPDATE autopilot_runs SET status='failed', updated_at=NOW() WHERE id=$1", dbID)
 		s.respondError(w, http.StatusInternalServerError, "AI returned invalid run_id")
 		return

@@ -23,4 +23,4 @@ Tayari's community edition is a self-hostable, candidate-controlled workspace fo
 
 The application always pauses before credentials, MFA, CAPTCHA, legal declarations, work-authorization, salary, EEO, or final submission. Candidate approval permits preparation only; it never authorizes Tayari to click an employer's final submit control.
 
-The root repository license does not by itself define a curated release artifact. Run `scripts/check-open-core-boundary.sh` before creating a community bundle; release only reviewed source paths, never the working tree wholesale.
+The root repository license does not by itself define a curated release artifact. Run `scripts/check-open-core-boundary.sh <staged-release-directory>` before publishing a community bundle. Export only reviewed, tracked source paths from a tagged revision; never archive the working tree wholesale.

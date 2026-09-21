@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AppShell } from "@/components/layout";
 import { useAuth } from "@/contexts/AuthContext";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { DataState } from "@/components/ui/data-state";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Seo } from "@/components/seo/Seo";
-import { Coins, Receipt, ShieldCheck, TrendingUp, AlertTriangle } from "lucide-react";
+import { Coins, Receipt, ShieldCheck, TrendingUp, AlertTriangle, CircleCheck } from "lucide-react";
 import {
   getCreditBalance,
   listCreditLedger,
@@ -37,11 +37,14 @@ function money(cents: number, currency: string) {
 export default function Credits() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const isConfirmingPayment = searchParams.get("billing") === "success" && !!searchParams.get("session_id");
 
   const balanceQuery = useQuery({
     queryKey: ["credit-balance", user?.id],
     enabled: !!user,
     queryFn: getCreditBalance,
+    refetchInterval: isConfirmingPayment ? 2_000 : false,
   });
   const ledgerQuery = useQuery({
     queryKey: ["credit-ledger", user?.id],
@@ -52,6 +55,7 @@ export default function Credits() {
     queryKey: ["credit-purchases", user?.id],
     enabled: !!user,
     queryFn: () => listCreditPurchases(25),
+    refetchInterval: isConfirmingPayment ? 2_000 : false,
   });
 
   const balance = balanceQuery.data;
@@ -70,9 +74,20 @@ export default function Credits() {
           <h1 className="text-3xl font-semibold tracking-tight">Credits</h1>
           <p className="text-muted-foreground">
             One credit is charged only when a submission is confirmed by the ATS. Failed or unverifiable
-            attempts are refunded automatically.
+            attempts cost zero credits.
           </p>
         </header>
+
+        {isConfirmingPayment && (
+          <Card role="status" className="border-primary/40">
+            <CardContent className="flex items-start gap-3 py-4 text-sm">
+              <CircleCheck className="mt-0.5 h-4 w-4 text-primary" aria-hidden />
+              <span>
+                Payment was received. We’re confirming the pack now; this page will update automatically when the credits arrive.
+              </span>
+            </CardContent>
+          </Card>
+        )}
 
         {unavailable && (
           <Card role="alert" className="border-destructive/40">

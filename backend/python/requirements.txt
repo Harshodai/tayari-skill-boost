@@ -2,7 +2,6 @@ sentry-sdk==2.22.0
 fastapi==0.141.1
 uvicorn[standard]==0.34.0
 pydantic==2.13.4
-pydantic-settings==2.14.2
 python-multipart==0.0.31
 httpx==0.27.2
 
@@ -10,13 +9,14 @@ httpx==0.27.2
 # ReportLab is used for PDF export; the previous WeasyPrint dependency was
 # removed because its unresolved presentational-hints advisory was not safe to
 # ship in a service that processes user-controlled resume content.
-pypdf==6.16.1
+pypdf==6.16.0
 reportlab==5.0.0
 python-docx==1.1.2
 
 # ML/Analysis
 scikit-learn==1.6.1
 numpy>=1.26.0,<2.0.0
+nltk==3.10.0
 networkx>=3.0,<4.0
 
 # Auth (JWT verification shared by GoTrue-style tokens; app/auth/dependencies.py imports jwt)

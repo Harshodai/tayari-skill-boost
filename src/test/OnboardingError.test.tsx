@@ -36,9 +36,6 @@ describe("Onboarding Page - Error Handling & Offline Drafting UI", () => {
       "tayari_onboarding_draft",
       JSON.stringify({
         transitionType: "same_domain",
-        targetRole: "Staff Software Engineer",
-        targetSeniority: "Senior",
-        targetGeography: "Bengaluru / Remote",
         currentTitle: "Staff Software Engineer",
         targetLevel: "Principal Engineer",
         transferableSkills: ["Go", "Kubernetes", "PostgreSQL"],
@@ -92,9 +89,6 @@ describe("Onboarding Page - Error Handling & Offline Drafting UI", () => {
       id: "user-1",
       email: "user@test.com",
       full_name: "Test User",
-      target_role: "Staff Software Engineer",
-      target_seniority: "Senior",
-      target_geography: "Remote",
       created_at: new Date().toISOString(),
     } as any);
 
@@ -132,9 +126,6 @@ describe("Onboarding Page - Error Handling & Offline Drafting UI", () => {
       id: "user-1",
       email: "user@test.com",
       full_name: "Test User",
-      target_role: "Staff Software Engineer",
-      target_seniority: "Senior",
-      target_geography: "Remote",
       created_at: new Date().toISOString(),
     } as any);
 
@@ -176,9 +167,6 @@ describe("Onboarding Page - Error Handling & Offline Drafting UI", () => {
       id: "user-1",
       email: "user@test.com",
       full_name: "Test User",
-      target_role: "Staff Software Engineer",
-      target_seniority: "Senior",
-      target_geography: "Remote",
       created_at: new Date().toISOString(),
     } as any);
 

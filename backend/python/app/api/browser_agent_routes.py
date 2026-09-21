@@ -2,20 +2,14 @@
 Browser automation routes for the Tayari AI Engine.
 """
 import asyncio
-import functools
 import json as _json
 import logging
 import os
-import time
-import uuid
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
-
-from celery.exceptions import TaskRevokedError
-from celery.exceptions import TimeoutError as CeleryTimeoutError
 
 from app.auth.dependencies import get_current_user
 
@@ -71,63 +65,38 @@ async def browser_automation_endpoint(
     request: Request,
     _user_id: str = Depends(get_current_user),
 ):
-    """Execute autonomous browser instruction via browser-use + Playwright.
-
-    Dispatches to the isolated `browser-worker` container (`browser.run_agent`
-    on the `browser` queue) instead of running Playwright inline in this
-    process — see docs/architecture/browser-worker-isolation.md. The request/
-    response shape is unchanged; only where the browser physically runs moved.
-    """
+    """Execute autonomous browser instruction via browser-use + Playwright."""
     from app.services.capabilities import Capability, require_capability
     require_capability(Capability.AUTONOMOUS_BROWSER)
     require_browser_automation_capabilities()
-    from app.tasks.browser import run_agent
+    from app.services.browser_automation import run_browser_agent
 
     actor = _user_id
     steps = clamp_steps(payload.max_steps)
-    run_id = (payload.run_id or "").strip() or str(uuid.uuid4())
-    logger.info("[Audit] component=browser-agent action=run actor=%s run=%s outcome=started steps=%s", actor, run_id, steps)
+    run_id = (payload.run_id or "").strip() or None
+    logger.info("[Audit] component=browser-agent action=run actor=%s run=%s outcome=started steps=%s", actor, run_id or "-", steps)
     try:
-        task = run_agent.apply_async(
-            args=(run_id, payload.instruction, steps, actor),
-            queue="browser",
+        result = await asyncio.wait_for(
+            run_browser_agent(payload.instruction, max_steps=steps, owner_id=actor, run_id=run_id),
+            timeout=BROWSER_RUN_TIMEOUT_SECONDS,
         )
-        loop = asyncio.get_running_loop()
-        result = await loop.run_in_executor(
-            None,
-            functools.partial(task.get, timeout=BROWSER_RUN_TIMEOUT_SECONDS, propagate=False),
-        )
-        if isinstance(result, BaseException):
-            raise result
-        logger.info("[Audit] component=browser-agent action=run actor=%s run=%s outcome=%s", actor, run_id, "ok" if result.get("success") else "failed")
-        return result
-    except CeleryTimeoutError as exc:
-        logger.warning("[Audit] component=browser-agent action=run actor=%s run=%s outcome=timeout", actor, run_id)
-        raise HTTPException(status_code=504, detail="browser run timed out") from exc
-    except TaskRevokedError as exc:
-        # A cancel (POST /automation/cancel) revokes the Celery task with
-        # terminate=True — browser-use installs its own SIGTERM handler that
-        # calls os._exit(0) immediately, so the killed task never returns its
-        # own clean {"error": "cancelled", ...} result; Celery surfaces this
-        # as TaskRevokedError instead (live-verified: state=REVOKED,
-        # result=TaskRevokedError('terminated') on the killed task's
-        # AsyncResult). Map it back to the same shape run_browser_agent's own
-        # RunCancelled handling would have produced, rather than a generic
-        # 500 that loses the "this was a deliberate cancel" signal.
-        logger.info("[Audit] component=browser-agent action=run actor=%s run=%s outcome=cancelled", actor, run_id)
+        logger.info("[Audit] component=browser-agent action=run actor=%s run=- outcome=%s", actor, "ok" if result.success else "failed")
         return {
-            "success": False,
-            "instruction": payload.instruction,
-            "summary": "Run stopped by the user. The browser session was terminated.",
-            "visited_urls": [],
-            "actions": [],
-            "error": "cancelled",
-            "markdown": "**⚠️ Did not complete**\n\nRun stopped by the user. The browser session was terminated.\n\n**Error:** `cancelled`",
+            "success": result.success,
+            "instruction": result.instruction,
+            "summary": result.summary,
+            "visited_urls": result.visited_urls,
+            "actions": result.actions,
+            "error": result.error,
+            "markdown": result.to_markdown(),
         }
+    except asyncio.TimeoutError as exc:
+        logger.warning("[Audit] component=browser-agent action=run actor=%s run=- outcome=timeout", actor)
+        raise HTTPException(status_code=504, detail="browser run timed out") from exc
     except HTTPException:
         raise
     except Exception as exc:
-        logger.error("[Audit] component=browser-agent action=run actor=%s run=%s outcome=error detail=%s", actor, run_id, exc)
+        logger.error("[Audit] component=browser-agent action=run actor=%s outcome=error detail=%s", actor, exc)
         raise HTTPException(status_code=500, detail="browser automation failed") from exc
 
 
@@ -137,31 +106,22 @@ async def browser_automation_stream_endpoint(
     request: Request,
     _user_id: str = Depends(get_current_user),
 ):
-    """SSE stream of per-step browser screenshots for the Glass-Box live feed.
-
-    The browser loop now runs inside `browser-worker`, a different process
-    than the one holding this HTTP connection, so events are bridged over
-    the existing Redis Streams event bus (`event_bus.py`) instead of being
-    yielded directly — see docs/architecture/browser-worker-isolation.md §2.2.
-    `browser.stream_agent` publishes each step event to
-    `browser-events:{run_id}`; this handler consumes that stream and
-    forwards events to the client as they arrive.
-    """
+    """SSE stream of per-step browser screenshots for the Glass-Box live feed."""
     from app.services.capabilities import Capability, require_capability
     require_capability(Capability.AUTONOMOUS_BROWSER)
     require_browser_automation_capabilities()
+    from app.services.browser_automation.agent import stream_browser_agent
     from app.services.db import load_agent_run
-    from app.tasks.browser import stream_agent
 
     actor = _user_id
     instruction = str(payload.get("instruction", ""))
     max_steps = clamp_steps(payload.get("max_steps"))
-    run_id = str(payload.get("run_id") or "").strip() or str(uuid.uuid4())
-    logger.info("[Audit] component=browser-agent action=stream actor=%s run=%s outcome=started", actor, run_id)
+    run_id = payload.get("run_id") or None
+    logger.info("[Audit] component=browser-agent action=stream actor=%s run=%s outcome=started", actor, run_id or "-")
 
     start_url: Optional[str] = None
-    if payload.get("run_id"):
-        run_record = await load_agent_run(run_id)
+    if run_id:
+        run_record = await load_agent_run(str(run_id))
         if not run_record:
             logger.warning("[Audit] component=browser-agent action=stream actor=%s run=%s outcome=not-found", actor, run_id)
             raise HTTPException(status_code=404, detail="run not found")
@@ -183,43 +143,16 @@ async def browser_automation_stream_endpoint(
         if isinstance(candidate, str) and candidate.strip():
             start_url = candidate.strip()
 
-    stream_agent.apply_async(
-        args=(run_id, instruction, max_steps, actor),
-        kwargs={"start_url": start_url},
-        queue="browser",
-    )
-
     async def event_stream():
-        from app.services.event_bus import consume_events
-
-        stream_name = f"browser-events:{run_id}"
-        group = "python-ai-sse"
-        consumer = f"sse-{uuid.uuid4()}"
-        deadline = time.monotonic() + BROWSER_RUN_TIMEOUT_SECONDS
         try:
-            while time.monotonic() < deadline:
-                forwarded: list[dict] = []
-
-                async def _forward(fields: dict) -> None:
-                    raw = fields.get("data")
-                    try:
-                        forwarded.append(_json.loads(raw) if isinstance(raw, str) else (raw or {}))
-                    except Exception:
-                        forwarded.append({"type": fields.get("type") or "event"})
-
-                await consume_events(stream_name, group, consumer, _forward, count=10, block=2000)
-                for event in forwarded:
-                    yield f"data: {_json.dumps(event)}\n\n"
-                    if event.get("type") in ("done", "error"):
-                        logger.info(
-                            "[Audit] component=browser-agent action=stream actor=%s run=%s outcome=%s",
-                            actor, run_id, "ok" if event.get("type") == "done" else "error",
-                        )
-                        return
-            logger.warning("[Audit] component=browser-agent action=stream actor=%s run=%s outcome=timeout", actor, run_id)
-            yield f"data: {_json.dumps({'type': 'error', 'error': 'browser_agent_timeout'})}\n\n"
+            async for event in stream_browser_agent(
+                instruction, max_steps=max_steps, run_id=run_id, owner_id=actor,
+                start_url=start_url,
+            ):
+                yield f"data: {_json.dumps(event)}\n\n"
+            logger.info("[Audit] component=browser-agent action=stream actor=%s run=%s outcome=ok", actor, run_id or "-")
         except Exception as exc:
-            logger.error("[Audit] component=browser-agent action=stream actor=%s run=%s outcome=error detail=%s", actor, run_id, exc)
+            logger.error("[Audit] component=browser-agent action=stream actor=%s run=%s outcome=error detail=%s", actor, run_id or "-", exc)
             yield f"data: {_json.dumps({'type': 'error', 'error': 'browser_agent_failed'})}\n\n"
 
     return StreamingResponse(

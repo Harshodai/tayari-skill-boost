@@ -10,7 +10,6 @@ supabase-local/.env
 # Logs
 logs
 *.log
-tayari_logs/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -59,10 +58,6 @@ cover_letter_*.txt
 .pytest_cache/
 .coverage
 htmlcov/
-.cache/
-.config/
-.pki/
-nltk_data/
 .venv/
 venv/
 ENV/

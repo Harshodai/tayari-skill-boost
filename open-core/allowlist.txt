@@ -4,6 +4,7 @@ README.md
 docker-compose.yml
 package.json
 bun.lockb
+bun.lock
 src/
 public/
 backend/go/

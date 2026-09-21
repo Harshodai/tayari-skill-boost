@@ -321,6 +321,7 @@ services:
       - ./volumes/db/init/66-20260903_run_checkpoints.sql:/docker-entrypoint-initdb.d/migrations/zz-66-20260903_run_checkpoints.sql:Z
       - ./volumes/db/init/67-20260907_secret_tables_service_role_only.sql:/docker-entrypoint-initdb.d/migrations/zz-67-20260907_secret_tables_service_role_only.sql:Z
       - ./volumes/db/init/68-20260913_reconcile_billing_receipt_schema.sql:/docker-entrypoint-initdb.d/migrations/zz-68-20260913_reconcile_billing_receipt_schema.sql:Z
+      - ./volumes/db/init/69-20260920_close_credit_purchase_fulfillment.sql:/docker-entrypoint-initdb.d/migrations/zz-69-20260920_close_credit_purchase_fulfillment.sql:Z
       - ./volumes/db/init/82-20260912_browser_agent_run_type.sql:/docker-entrypoint-initdb.d/migrations/zz-82-20260912_browser_agent_run_type.sql:Z
       - ./volumes/db/init/83-20260915_01_candidate_learning_loop.sql:/docker-entrypoint-initdb.d/migrations/zz-83-20260915_01_candidate_learning_loop.sql:Z
       - db-config:/etc/postgresql-custom

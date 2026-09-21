@@ -71,10 +71,6 @@ services:
       # caps the whole service at one worker process.
       - UVICORN_RELOAD=${UVICORN_RELOAD:-true}
       - UVICORN_WORKERS=${UVICORN_WORKERS:-2}
-      - OTEL_EXPORTER_OTLP_ENDPOINT=${OTEL_EXPORTER_OTLP_ENDPOINT:-http://jaeger:4318}
-      - CAPABILITY_AUTONOMOUS_GMAIL=${CAPABILITY_AUTONOMOUS_GMAIL:-}
-      - CAPABILITY_AUTONOMOUS_BROWSER=${CAPABILITY_AUTONOMOUS_BROWSER:-}
-      - CAPABILITY_WORKSPACE_ISOLATED_COMPUTER=${CAPABILITY_WORKSPACE_ISOLATED_COMPUTER:-}
     volumes:
       - ./backend/python:/app
     # The AI engine is an internal dependency of go-backend. Bind the optional
@@ -146,78 +142,6 @@ services:
       interval: 15s
       timeout: 12s
       retries: 3
-    profiles: ["dev"]
-
-  # Physically isolated Playwright/browser-use execution for the interactive
-  # /api/v1/browser/automation* family — see
-  # docs/architecture/browser-worker-isolation.md. Identical to celery-worker
-  # in every respect except it binds only the `browser` queue (Dockerfile.
-  # browser-worker's CMD), so a wedged page, a Chromium OOM, or a browser-use
-  # bug here can never degrade python-ai or starve celery-worker's autopilot/
-  # scheduling tasks on the `tayari` queue.
-  browser-worker:
-    build:
-      context: ./backend/python
-      dockerfile: Dockerfile.browser-worker
-    environment:
-      - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379/0
-      - DATABASE_URL=postgres://postgres:${POSTGRES_PASSWORD}@db:5432/postgres?sslmode=disable
-      - LLM_BASE_URL=${LLM_BASE_URL:-}
-      - LLM_API_KEY=${LLM_API_KEY:-}
-      - LLM_MODEL=${LLM_MODEL:-}
-      - LLM_MODEL_FAST=${LLM_MODEL_FAST:-}
-      - LLM_MODEL_SMART=${LLM_MODEL_SMART:-}
-      - LLM_PROVIDER=${LLM_PROVIDER:-}
-      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
-      - OPENROUTER_MODEL=${OPENROUTER_MODEL:-}
-      - OPENROUTER_MODEL_FAST=${OPENROUTER_MODEL_FAST:-}
-      - OPENROUTER_MODEL_SMART=${OPENROUTER_MODEL_SMART:-}
-      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
-      - HERMES_AGENT_URL=${HERMES_AGENT_URL:-}
-      - HERMES_API_KEY=${HERMES_API_KEY:-}
-      - HERMES_MODEL=${HERMES_MODEL:-hermes3:8b}
-      - ORQ_API_KEY=${ORQ_API_KEY:-}
-      - ORQ_BASE_URL=${ORQ_BASE_URL:-}
-      - ORQ_MODEL=${ORQ_MODEL:-}
-      # session.py's get_provider() / agent.py's origin guard — Phase B
-      # (docs/architecture/browser-worker-isolation.md §3) flips to
-      # opensandbox/browserbase via these same vars, no code change.
-      - BROWSER_PROVIDER=${BROWSER_PROVIDER:-local}
-      - BROWSER_ALLOWED_ORIGINS=${BROWSER_ALLOWED_ORIGINS:-}
-      - OPENSANDBOX_API_URL=${OPENSANDBOX_API_URL:-}
-      - OPENSANDBOX_API_TOKEN=${OPENSANDBOX_API_TOKEN:-}
-      - OPENSANDBOX_IMAGE=${OPENSANDBOX_IMAGE:-}
-      - OPENSANDBOX_RUNTIME=${OPENSANDBOX_RUNTIME:-gvisor}
-      - OPENSANDBOX_NETWORK_POLICY=${OPENSANDBOX_NETWORK_POLICY:-deny_private_allowlist}
-      - OPENSANDBOX_TTL_SECONDS=${OPENSANDBOX_TTL_SECONDS:-900}
-      - OPENSANDBOX_PRIVATE_HOST_SUFFIX=${OPENSANDBOX_PRIVATE_HOST_SUFFIX:-}
-      - BROWSERBASE_API_KEY=${BROWSERBASE_API_KEY:-}
-      - BROWSERBASE_PROJECT_ID=${BROWSERBASE_PROJECT_ID:-}
-      - APP_ENV=${APP_ENV:-development}
-      # See python-ai's environment block above for why this is required.
-      - GO_BACKEND_URL=http://go-backend:8080
-    depends_on:
-      redis:
-        condition: service_healthy
-      db:
-        condition: service_healthy
-    restart: unless-stopped
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
-    healthcheck:
-      test: ["CMD-SHELL", "celery -A app.celery_app:celery_app inspect ping"]
-      interval: 15s
-      timeout: 12s
-      retries: 3
-    deploy:
-      resources:
-        limits:
-          memory: 2G
-          cpus: "1"
     profiles: ["dev"]
 
   celery-flower:
