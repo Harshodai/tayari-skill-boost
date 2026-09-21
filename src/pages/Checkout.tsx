@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Layout } from "@/components/layout";
 import { Seo } from "@/components/seo/Seo";
@@ -6,11 +7,12 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Coins, ShieldCheck, Loader2, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
-import { startCreditCheckout } from "@/api/credits";
+import { listCreditPacks, startCreditCheckout } from "@/api/credits";
 
 interface Pack {
   id: string;
@@ -21,12 +23,6 @@ interface Pack {
   badge?: string;
 }
 
-const DEFAULT_PACKS: Pack[] = [
-  { id: "starter", name: "Starter Pack", credits: 10, price: 19, blurb: "Try the workflow on a handful of roles." },
-  { id: "pro", name: "Pro Pack", credits: 35, price: 49, blurb: "For an active search.", badge: "Most picked" },
-  { id: "power", name: "Power Pack", credits: 100, price: 99, blurb: "Full-time search volume.", badge: "Best value" },
-];
-
 export default function Checkout() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -35,19 +31,44 @@ export default function Checkout() {
   const [busy, setBusy] = useState(false);
 
   const requested = searchParams.get("pack");
-  const [packId, setPackId] = useState(
-    DEFAULT_PACKS.some((p) => p.id === requested) ? (requested as string) : "pro",
+  const [packId, setPackId] = useState(requested || "pro");
+  const packsQuery = useQuery({
+    queryKey: ["credit-packs"],
+    queryFn: listCreditPacks,
+  });
+  const packs: Pack[] = useMemo(
+    () =>
+      (packsQuery.data ?? []).map((item) => ({
+        id: item.id,
+        name: item.name,
+        credits: item.credits,
+        price: item.price_usd,
+        blurb: item.description || `${item.credits} verified submissions`,
+        badge: item.id === "pro" ? "Most picked" : item.id === "power" ? "Best value" : undefined,
+      })),
+    [packsQuery.data],
   );
+
+  useEffect(() => {
+    if (packs.length === 0) return;
+    if (!packs.some((item) => item.id === packId)) {
+      setPackId(packs.find((item) => item.id === "pro")?.id ?? packs[0].id);
+    }
+  }, [packId, packs]);
 
   const pack = useMemo(
-    () => DEFAULT_PACKS.find((p) => p.id === packId) ?? DEFAULT_PACKS[1],
-    [packId],
+    () => packs.find((item) => item.id === packId),
+    [packId, packs],
   );
 
-  const unitPrice = (pack.price / pack.credits).toFixed(2);
+  const unitPrice = pack ? (pack.price / pack.credits).toFixed(2) : "—";
 
   const handlePay = async () => {
     setError(null);
+    if (!pack) {
+      setError("Credit packs are unavailable right now. No purchase was made.");
+      return;
+    }
     if (!user) {
       navigate(`/auth?mode=signup&next=${encodeURIComponent(`/checkout?pack=${pack.id}`)}`);
       return;
@@ -88,8 +109,18 @@ export default function Checkout() {
               <CardDescription>You can top up again at any time.</CardDescription>
             </CardHeader>
             <CardContent>
+              {packsQuery.isLoading ? (
+                <div className="space-y-3" aria-label="Loading credit packs">
+                  {[0, 1, 2].map((item) => <Skeleton key={item} className="h-24 w-full" />)}
+                </div>
+              ) : packsQuery.isError ? (
+                <div role="alert" className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>Credit packs are unavailable right now. No purchase can be started.</span>
+                </div>
+              ) : (
               <RadioGroup value={packId} onValueChange={setPackId} className="space-y-3">
-                {DEFAULT_PACKS.map((p) => (
+                {packs.map((p) => (
                   <Label
                     key={p.id}
                     htmlFor={`pack-${p.id}`}
@@ -114,6 +145,7 @@ export default function Checkout() {
                   </Label>
                 ))}
               </RadioGroup>
+              )}
             </CardContent>
           </Card>
 
@@ -124,11 +156,11 @@ export default function Checkout() {
             <CardContent className="space-y-3 text-sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Pack</span>
-                <span className="font-medium">{pack.name}</span>
+                <span className="font-medium">{pack?.name ?? "—"}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Credits</span>
-                <span className="font-medium tabular-nums">{pack.credits}</span>
+                <span className="font-medium tabular-nums">{pack?.credits ?? "—"}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Per verified submission</span>
@@ -136,7 +168,7 @@ export default function Checkout() {
               </div>
               <div className="flex justify-between border-t pt-3 text-base">
                 <span className="font-semibold">Total</span>
-                <span className="font-semibold tabular-nums">${pack.price}</span>
+                <span className="font-semibold tabular-nums">{pack ? `$${pack.price}` : "—"}</span>
               </div>
 
               {error ? (
@@ -146,13 +178,13 @@ export default function Checkout() {
                 </div>
               ) : null}
 
-              <Button onClick={handlePay} disabled={busy} className="w-full">
+              <Button onClick={handlePay} disabled={busy || !pack || packsQuery.isLoading} className="w-full">
                 {busy ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (
                   <Coins className="mr-2 h-4 w-4" />
                 )}
-                {user ? `Pay $${pack.price}` : "Create account to continue"}
+                {user && pack ? `Pay $${pack.price}` : user ? "Checkout unavailable" : "Create account to continue"}
               </Button>
               <p className="flex items-start gap-2 text-xs text-muted-foreground">
                 <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
