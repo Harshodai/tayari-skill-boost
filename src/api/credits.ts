@@ -109,7 +109,9 @@ export async function listCreditPurchases(limit = 25): Promise<CreditPurchase[]>
 }
 
 export async function listCreditPacks(): Promise<CreditPack[]> {
-  const response = await apiFetch<{ packs?: CreditPack[] } | CreditPack[]>("/v1/billing/credits/packs");
+  const response = await apiFetch<{ packs?: CreditPack[] } | CreditPack[]>("/v1/billing/credits/packs", {
+    signal: AbortSignal.timeout(10_000),
+  });
   const packs = Array.isArray(response) ? response : response?.packs;
   if (!Array.isArray(packs) || packs.length === 0) {
     throw new Error("Credit packs are unavailable right now.");
