@@ -45,7 +45,7 @@ export default function Credits() {
     queryKey: ["credit-balance", user?.id],
     enabled: !!user,
     queryFn: getCreditBalance,
-    refetchInterval: (query) => paymentReturnState(isConfirmingPayment, searchParams.get("session_id"), query.state.data ?? []) === "confirming" && query.state.dataUpdateCount < 30 ? 2_000 : false,
+    refetchInterval: (query) => isConfirmingPayment && query.state.dataUpdateCount < 30 ? 2_000 : false,
   });
   const ledgerQuery = useQuery({
     queryKey: ["credit-ledger", user?.id],
@@ -56,7 +56,7 @@ export default function Credits() {
     queryKey: ["credit-purchases", user?.id],
     enabled: !!user,
     queryFn: () => listCreditPurchases(25),
-    refetchInterval: isConfirmingPayment ? 2_000 : false,
+    refetchInterval: (query) => paymentReturnState(isConfirmingPayment, searchParams.get("session_id"), query.state.data ?? []) === "confirming" && query.state.dataUpdateCount < 30 ? 2_000 : false,
   });
 
   const balance = balanceQuery.data;
