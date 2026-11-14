@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { DataState } from "@/components/ui/data-state";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Seo } from "@/components/seo/Seo";
+import { paymentReturnState } from "@/lib/payment-return";
 import { Coins, Receipt, ShieldCheck, TrendingUp, AlertTriangle, CircleCheck } from "lucide-react";
 import {
   getCreditBalance,
@@ -44,7 +45,7 @@ export default function Credits() {
     queryKey: ["credit-balance", user?.id],
     enabled: !!user,
     queryFn: getCreditBalance,
-    refetchInterval: isConfirmingPayment ? 2_000 : false,
+    refetchInterval: (query) => isConfirmingPayment && query.state.dataUpdateCount < 30 ? 2_000 : false,
   });
   const ledgerQuery = useQuery({
     queryKey: ["credit-ledger", user?.id],
@@ -55,11 +56,12 @@ export default function Credits() {
     queryKey: ["credit-purchases", user?.id],
     enabled: !!user,
     queryFn: () => listCreditPurchases(25),
-    refetchInterval: isConfirmingPayment ? 2_000 : false,
+    refetchInterval: (query) => paymentReturnState(isConfirmingPayment, searchParams.get("session_id"), query.state.data ?? []) === "confirming" && query.state.dataUpdateCount < 30 ? 2_000 : false,
   });
 
   const balance = balanceQuery.data;
   const unavailable = balance?.source === "unavailable";
+  const paymentState = paymentReturnState(isConfirmingPayment, searchParams.get("session_id"), purchasesQuery.data ?? []);
 
   return (
     <AppShell>
@@ -83,7 +85,9 @@ export default function Credits() {
             <CardContent className="flex items-start gap-3 py-4 text-sm">
               <CircleCheck className="mt-0.5 h-4 w-4 text-primary" aria-hidden />
               <span>
-                Payment was received. We’re confirming the pack now; this page will update automatically when the credits arrive.
+                {paymentState === "confirmed"
+                  ? "Your credit pack is confirmed and recorded below."
+                  : "You returned from checkout. Payment is not confirmed yet; we’re checking for your purchase record. Refresh if it does not appear."}
               </span>
             </CardContent>
           </Card>

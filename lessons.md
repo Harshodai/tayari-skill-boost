@@ -4133,3 +4133,13 @@ source of truth for both paths.
 **Fix applied.** Credit IDs are text everywhere, receipt evidence has a compatible text field and partial idempotency index, MCP inputs now exactly match the five-value pipeline enum, and retryable internal tasks both declare `autoretry_for` and re-raise after safe logging. Terminal failure telemetry contains identifiers and exception types only—never task arguments or candidate data.
 
 **Reusable lesson.** Configuration values do not create control flow: Celery retry limits are inert until a task calls `retry` or enables `autoretry_for`. Validate integration schemas against the live database, and never swallow an infrastructure exception when the queue is responsible for retry and dead-letter handling.
+
+## 2026-11-14 — Receipt-only billing and honest payment return validation
+
+**What was done.** Incorporated independent billing and community-boundary audits; added paid purchase persistence, session-level atomic fulfillment, webhook/ledger forward migrations, server-catalog checkout, bounded pack loading, and evidence-based return confirmation. Removed premature Autopilot reservation charges, preserved shared manual-submit denial and debit reconciliation, and documented release exclusions.
+
+**Root cause.** Purchase history had no writer; event-only idempotency could grant the same checkout twice under different event IDs; hosted and local ledger indexes differed; run creation charged before a verified submission; and checkout URL flags were mistaken for paid evidence. The local purchase table also needed creation in the forward init path.
+
+**Fix applied.** Claim the checkout session before changing credits, then commit purchase/balance/ledger together. Apply hosted schema changes through the migration tool and mirror local initialization individually. Read current pack prices, show unavailable instead of infinite loading, throw history-read errors, and confirm only a matching paid record. Signed-in browser verification reached credits then checkout with no page errors. Nine frontend tests and Go billing tests passed; current preview build is clean. Full API tests exposed existing missing profile model fields; Python pytest and Docker remain unavailable. Real Stripe, live ATS evidence, and a runnable community artifact are not proven.
+
+**Reusable lesson.** A return URL is not payment evidence, webhook event IDs are not checkout identities, and preparation is not a billable submission. Keep atomic fulfillment keyed to the provider session, preserve zero-charge failures, and distinguish tested source contracts from live-service proof. An exclusion list alone does not certify a complete, buildable public distribution.

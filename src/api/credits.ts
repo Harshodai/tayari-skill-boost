@@ -92,7 +92,7 @@ export async function listCreditLedger(limit = 50): Promise<CreditLedgerEntry[]>
     .select("id, amount, type, description, reference_id, created_at")
     .order("created_at", { ascending: false })
     .limit(limit);
-  if (error) return [];
+  if (error) throw error;
   return (data ?? []) as unknown as CreditLedgerEntry[];
 }
 
@@ -104,12 +104,14 @@ export async function listCreditPurchases(limit = 25): Promise<CreditPurchase[]>
     )
     .order("created_at", { ascending: false })
     .limit(limit);
-  if (error) return [];
+  if (error) throw error;
   return (data ?? []) as unknown as CreditPurchase[];
 }
 
 export async function listCreditPacks(): Promise<CreditPack[]> {
-  const response = await apiFetch<{ packs?: CreditPack[] } | CreditPack[]>("/v1/billing/credits/packs");
+  const response = await apiFetch<{ packs?: CreditPack[] } | CreditPack[]>("/v1/billing/credits/packs", {
+    signal: AbortSignal.timeout(10_000),
+  });
   const packs = Array.isArray(response) ? response : response?.packs;
   if (!Array.isArray(packs) || packs.length === 0) {
     throw new Error("Credit packs are unavailable right now.");
