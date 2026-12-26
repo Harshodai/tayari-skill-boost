@@ -9,6 +9,19 @@ import { createHash } from "crypto";
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
 
+  // Without these two values the bundle throws "supabaseUrl is required." and the
+  // whole site renders blank. Both are public by design (they ship to every
+  // browser and row-level security protects the data), so fall back to them when
+  // the build has none. Self-hosted builds keep using their own values.
+  if (env.VITE_USE_SELF_HOSTED !== "true") {
+    process.env.VITE_SUPABASE_URL ||= env.VITE_SUPABASE_URL || "https://snvhgwconuidoymwdeae.supabase.co";
+    process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||=
+      env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNudmhnd2NvbnVpZG95bXdkZWFlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjgwMTMxNjgsImV4cCI6MjA4MzU4OTE2OH0.s58gT8TQm1mH9zI8QUIJ4SyuB6H6JcgPK-glskra_V0";
+    env.VITE_SUPABASE_URL ||= process.env.VITE_SUPABASE_URL;
+    env.VITE_SUPABASE_PUBLISHABLE_KEY ||= process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  }
+
   // Fingerprint Supabase env so any change to URL/keys produces a
   // distinct bundle hash — guarantees a fresh build/cache bust.
   const supabaseFingerprint = createHash("sha256")

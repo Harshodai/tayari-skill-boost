@@ -4143,3 +4143,13 @@ source of truth for both paths.
 **Fix applied.** Claim the checkout session before changing credits, then commit purchase/balance/ledger together. Apply hosted schema changes through the migration tool and mirror local initialization individually. Read current pack prices, show unavailable instead of infinite loading, throw history-read errors, and confirm only a matching paid record. Signed-in browser verification reached credits then checkout with no page errors. Nine frontend tests and Go billing tests passed; current preview build is clean. Full API tests exposed existing missing profile model fields; Python pytest and Docker remain unavailable. Real Stripe, live ATS evidence, and a runnable community artifact are not proven.
 
 **Reusable lesson.** A return URL is not payment evidence, webhook event IDs are not checkout identities, and preparation is not a billable submission. Keep atomic fulfillment keyed to the provider session, preserve zero-charge failures, and distinguish tested source contracts from live-service proof. An exclusion list alone does not certify a complete, buildable public distribution.
+
+## 2026-12-26 — Published site rendered blank
+
+**What was done.** Added a build-time fallback for the two public backend values in `vite.config.ts`.
+
+**Root cause.** The published bundle had no `VITE_SUPABASE_URL`, so the generated client threw `supabaseUrl is required.` on load and React never mounted. `.env` had been removed from git, and nothing failed the build when the values were missing.
+
+**Fix applied.** Fall back to the public URL and anon key unless `VITE_USE_SELF_HOSTED=true`. Not yet built or published, so not yet proven.
+
+**Reusable lesson.** A console warning is not a guard. Open the published URL after every publish.
