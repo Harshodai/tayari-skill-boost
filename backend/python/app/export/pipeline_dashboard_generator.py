@@ -34,7 +34,7 @@ class PipelineDashboardGenerator:
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Job Tayari — Pipeline Analytics</title>
+    <title>Jobscout — Pipeline Analytics</title>
     <style>
         body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 24px; }}
         .card-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }}

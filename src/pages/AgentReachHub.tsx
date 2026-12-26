@@ -239,7 +239,7 @@ export function AgentReachHub() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-4">
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-3xl font-bold tracking-tight">Job Tayari Candidate Intelligence & Reach Suite</h1>
+              <h1 className="text-3xl font-bold tracking-tight">Jobscout Candidate Intelligence & Reach Suite</h1>
               <Badge variant="outline" className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20">
                 <Zap className="w-3.5 h-3.5 mr-1" /> 15 Candidate Channels Active
               </Badge>
@@ -251,7 +251,7 @@ export function AgentReachHub() {
 
           <Button variant="outline" onClick={() => void fetchDoctorStatus(true)} className="gap-2 shrink-0">
             <Stethoscope className="w-4 h-4 text-emerald-500" />
-            Job Tayari Jobseeker Doctor ({doctorReport?.active_channels || 15}/15 Active)
+            Jobscout Jobseeker Doctor ({doctorReport?.active_channels || 15}/15 Active)
           </Button>
         </div>
 
@@ -261,8 +261,8 @@ export function AgentReachHub() {
             <TabsTrigger value="transcribe" className="gap-1.5"><Mic className="w-3.5 h-3.5" /> Audio Whisper</TabsTrigger>
             <TabsTrigger value="search" className="gap-1.5"><Search className="w-3.5 h-3.5" /> Exa Career Search</TabsTrigger>
             <TabsTrigger value="cookies" className="gap-1.5"><Cookie className="w-3.5 h-3.5" /> Browser Cookies</TabsTrigger>
-            {/* ponytail: user-facing labels; the branding gate in src/config/branding.test.ts enforces the "Job Tayari" prefix rule */}
-            <TabsTrigger value="doctor" className="gap-1.5"><Stethoscope className="w-3.5 h-3.5" /> Job Tayari Doctor</TabsTrigger>
+            {/* ponytail: user-facing labels; the branding gate in src/config/branding.test.ts enforces the "Jobscout" prefix rule */}
+            <TabsTrigger value="doctor" className="gap-1.5"><Stethoscope className="w-3.5 h-3.5" /> Jobscout Doctor</TabsTrigger>
           </TabsList>
 
           {/* TAB 1: Content Extractor */}
@@ -511,12 +511,12 @@ export function AgentReachHub() {
             </Card>
           </TabsContent>
 
-          {/* TAB 5: Job Tayari Jobseeker Doctor */}
+          {/* TAB 5: Jobscout Jobseeker Doctor */}
           <TabsContent value="doctor" className="space-y-4 mt-4">
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-base flex items-center gap-2">
-                  <Stethoscope className="w-4 h-4 text-emerald-500" /> Job Tayari Candidate Reach Doctor
+                  <Stethoscope className="w-4 h-4 text-emerald-500" /> Jobscout Candidate Reach Doctor
                 </CardTitle>
                 <CardDescription className="text-xs">
                   Real-time diagnostic health probes across 15 candidate intelligence channels and binary toolchains.

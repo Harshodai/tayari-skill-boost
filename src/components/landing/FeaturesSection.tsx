@@ -268,7 +268,7 @@ function InteractiveExtensionMockup() {
                 <span className="mr-1">✓</span> Saved to Workspace
               </>
             ) : (
-              "Save to Job Tayari"
+              "Save to Jobscout"
             )}
           </Button>
         </div>

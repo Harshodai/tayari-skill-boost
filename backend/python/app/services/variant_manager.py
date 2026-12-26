@@ -1,4 +1,4 @@
-"""Multi-Target Profile Variant Switcher — Tayari AI Engine.
+"""Multi-Target Profile Variant Switcher — Jobscout AI Engine.
 
 Allows jobseekers to maintain and switch between 3 specialized target profile variants:
 - Full Stack Engineer

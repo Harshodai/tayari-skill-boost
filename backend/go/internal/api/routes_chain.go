@@ -13,7 +13,7 @@ import (
 // K5 — observable chain aggregation.
 //
 // ``GET /api/v1/chain/{userId}`` returns the user's current position in the
-// 7-stage Tayari pipeline (resume → optimize → jobs → cover → apply →
+// 7-stage Jobscout pipeline (resume → optimize → jobs → cover → apply →
 // interview → communicate) with per-stage counts + a current_stage pointer +
 // next_action label. The Dashboard renders this as a horizontal strip.
 //

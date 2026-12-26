@@ -1,4 +1,4 @@
-"""Security primitives for Tayari Computer grants.
+"""Security primitives for Jobscout Computer grants.
 
 The local bridge receives only short-lived, signed grants. It never receives a
 browser cookie, profile, password, or long-lived server credential.

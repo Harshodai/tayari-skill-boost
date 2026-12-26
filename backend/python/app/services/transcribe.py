@@ -1,4 +1,4 @@
-"""Pluggable voice-note transcription service — Tayari.
+"""Pluggable voice-note transcription service — Jobscout.
 
 Activates only when TRANSCRIBE_PROVIDER + TRANSCRIBE_API_KEY are set.
 Supported providers: openai (whisper-1), deepgram, assemblyai.

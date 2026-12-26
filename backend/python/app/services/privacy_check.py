@@ -1,4 +1,4 @@
-"""Self-Hosted Privacy & Offline AI Diagnostics — Tayari AI Engine.
+"""Self-Hosted Privacy & Offline AI Diagnostics — Jobscout AI Engine.
 
 Verifies zero external API data leakage, active local Ollama models, local PDF rendering,
 and local browser automation status for privacy-first jobseekers and enterprise deployments.

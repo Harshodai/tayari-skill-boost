@@ -257,7 +257,7 @@ export const TayariComputerControlRoom = () => {
               {pauseRequired.reason ? ` — ${pauseRequired.reason}` : ''}
             </p>
             <p className="leading-relaxed text-amber-200/90">
-              Automation has frozen execution to protect your sensitive data (such as passwords, SSN, compensation, sponsorship, EEO, or demographic details). Please take over and complete this field directly in the browser session. Tayari will never autonomously fill or submit sensitive information.
+              Automation has frozen execution to protect your sensitive data (such as passwords, SSN, compensation, sponsorship, EEO, or demographic details). Please take over and complete this field directly in the browser session. Jobscout will never autonomously fill or submit sensitive information.
             </p>
           </AlertDescription>
         </Alert>

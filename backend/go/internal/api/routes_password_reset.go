@@ -170,7 +170,7 @@ func sendPasswordResetEmail(email, token, frontendURL string) error {
 				"to": []map[string]string{
 					{"email": email},
 				},
-				"subject": "Reset Your Tayari Password",
+				"subject": "Reset Your Jobscout Password",
 			},
 		},
 		"from": map[string]string{
@@ -179,7 +179,7 @@ func sendPasswordResetEmail(email, token, frontendURL string) error {
 		"content": []map[string]string{
 			{
 				"type":  "text/html",
-				"value": fmt.Sprintf(`<p>We received a request to reset your Tayari password.</p><p>Click the link below to reset your password:</p><p><a href="%s">Reset Password</a></p><p>If you did not request this, please ignore this email.</p><p>This link will expire in 1 hour.</p>`, resetLink),
+				"value": fmt.Sprintf(`<p>We received a request to reset your Jobscout password.</p><p>Click the link below to reset your password:</p><p><a href="%s">Reset Password</a></p><p>If you did not request this, please ignore this email.</p><p>This link will expire in 1 hour.</p>`, resetLink),
 			},
 		},
 	}

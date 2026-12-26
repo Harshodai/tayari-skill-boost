@@ -1,4 +1,4 @@
-# Job Tayari native messaging host
+# Jobscout native messaging host
 
 The host uses Chrome's length-prefixed JSON stdio protocol and accepts only the
 small typed method set in `policy.go`. Every method except `get_status` needs a

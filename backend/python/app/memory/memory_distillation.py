@@ -1,4 +1,4 @@
-"""Layered Memory Distillation Engine (L0 -> L3) for Tayari AI Engine.
+"""Layered Memory Distillation Engine (L0 -> L3) for Jobscout AI Engine.
 
 Inspired by TencentDB Agent Memory model:
 - L0: Raw session interactions and submitted applications.

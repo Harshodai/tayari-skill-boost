@@ -165,7 +165,7 @@ export default function FreeAtsScan() {
       missing,
       recommendations,
       timestamp: new Date().toISOString(),
-      generator: "Job Tayari ATS Verification Heuristic v2",
+      generator: "Jobscout ATS Verification Heuristic v2",
     };
     const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);

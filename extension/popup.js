@@ -1,4 +1,4 @@
-// Tayari Browser Extension — Popup Controller (v2.0.0)
+// Jobscout Browser Extension — Popup Controller (v2.0.0)
 // Bridges popup UI with background service worker and content script
 
 const CONFIG = { apiUrl: 'http://localhost:8085/api', token: null };
@@ -200,7 +200,7 @@ function setupEventListeners() {
         info.stage = $('stage-selector').value;
         const result = await sendMessage('save_job', info);
         if (result.success) {
-          showMessage('Job saved to Tayari! 🎉', 'success');
+          showMessage('Job saved to Jobscout! 🎉', 'success');
           await loadStats();
         } else {
           showMessage(result.error || 'Failed to save job', 'error');

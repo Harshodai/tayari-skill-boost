@@ -71,7 +71,7 @@ export function CandidateControlSection() {
             </h2>
 
             <p className="mt-5 text-base leading-7 text-muted-foreground sm:text-lg">
-              Most AI tools promise black-box autopilot—submitting hundreds of generic applications that get ignored or flagged. Job Tayari takes the opposite stance: rigorous preparation with mandatory human review.
+              Most AI tools promise black-box autopilot—submitting hundreds of generic applications that get ignored or flagged. Jobscout takes the opposite stance: rigorous preparation with mandatory human review.
             </p>
 
             {/* Clickable Step Pills */}
@@ -136,7 +136,7 @@ export function CandidateControlSection() {
                       : "text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  Job Tayari (Deliberate)
+                  Jobscout (Deliberate)
                 </button>
                 <button
                   type="button"

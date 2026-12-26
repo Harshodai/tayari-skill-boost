@@ -1,6 +1,6 @@
 # Shared Packages
 
-This directory contains standalone, portable packages and bridges shared across the Tayari Skill Boost monorepo, desktop distribution, browser extensions, and open-core ecosystem.
+This directory contains standalone, portable packages and bridges shared across the Jobscout monorepo, desktop distribution, browser extensions, and open-core ecosystem.
 
 ## Package Inventory
 

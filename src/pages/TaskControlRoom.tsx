@@ -55,7 +55,7 @@ function TaskView() {
       <div className="mx-auto max-w-6xl space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-xs uppercase tracking-[0.24em] text-cyan-300">Job Tayari control room</p>
+            <p className="text-xs uppercase tracking-[0.24em] text-cyan-300">Jobscout control room</p>
             <h1 className="mt-2 text-3xl font-semibold">{task.title}</h1>
             <p className="mt-2 max-w-3xl text-sm text-slate-400">{task.objective}</p>
           </div>

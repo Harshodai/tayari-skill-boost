@@ -125,7 +125,7 @@ export const GoogleWorkspaceConnectCard: React.FC<GoogleWorkspaceConnectCardProp
 
       <div className="rounded-md border border-primary/20 bg-primary/5 p-3 text-xs text-muted-foreground space-y-2">
         <p className="font-medium text-foreground">Consent and data boundary</p>
-        <p>JobTayari requests exactly one read-only Google scope:</p>
+        <p>Jobscout requests exactly one read-only Google scope:</p>
         <code className="block break-all text-[11px] text-foreground">{config.scope}</code>
         <p>It does not create, edit, share, delete, send, or submit anything in Google Workspace. You can disconnect at any time; imported records remain marked with their Google provenance.</p>
       </div>

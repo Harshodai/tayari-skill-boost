@@ -19,7 +19,7 @@ const Index = () => {
   return (
     <Layout>
       <Seo
-        title="Job Tayari — AI Resume Optimizer, ATS Score & Job Search"
+        title="Jobscout — AI Resume Optimizer, ATS Score & Job Search"
         description="Run your job search as one observable pipeline: reflective resume optimization, ATS scoring, multi-board job matching, and guardrail-gated apply assist."
         path="/"
       />

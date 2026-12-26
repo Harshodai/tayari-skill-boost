@@ -1,7 +1,7 @@
 import { describe, test, expect, beforeEach } from "vitest";
 import { autofillFormFields } from "../../extension/autofill_engine.js";
 
-describe("Tayari Extension Autofill Engine DOM Fixture Tests", () => {
+describe("Jobscout Extension Autofill Engine DOM Fixture Tests", () => {
   const dummyProfile = {
     firstName: "Alex",
     lastName: "Developer",

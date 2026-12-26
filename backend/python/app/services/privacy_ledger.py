@@ -1,4 +1,4 @@
-"""Privacy Ledger \u2014 Tayari AI Engine (Task 4.4 / Mission M3).
+"""Privacy Ledger \u2014 Jobscout AI Engine (Task 4.4 / Mission M3).
 
 Every significant AI inference, data access, or external API call that touches
 user PII must be recorded here. The ledger is append-only in Postgres and

@@ -186,7 +186,7 @@ export function PreferenceProfileCard() {
           <div className="flex items-start gap-2">
             <ShieldQuestion className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
             <div>
-              <p className="text-sm font-semibold text-foreground">Control what Job Tayari remembers</p>
+              <p className="text-sm font-semibold text-foreground">Control what Jobscout remembers</p>
               <p className="mt-1 text-xs leading-5 text-muted-foreground">Disable a signal when it is stale, or delete it permanently. Disabled and expired signals are excluded from future preference learning.</p>
             </div>
           </div>

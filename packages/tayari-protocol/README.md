@@ -1,4 +1,4 @@
-# Tayari Protocol
+# Jobscout Protocol
 
 **Status: proposed open-core package.** This directory is designed to be extracted into a separate public repository after legal review. It contains portable, privacy-safe contracts for career-workflow interoperability. It is not an automation bot and does not implement application submission.
 
@@ -8,7 +8,7 @@
 
 The package provides TypeScript definitions for opaque candidate references, versioned career goals, normalised job postings, artefact hashes, approvals, application receipts, career events, and a safe application-state transition validator. It also contains no personal-profile store, no credentials, no browser cookies, no portal automation, and no provider API tokens.
 
-| Included in the public protocol | Deliberately excluded from Tayari Cloud |
+| Included in the public protocol | Deliberately excluded from Jobscout Cloud |
 |---|---|
 | Application and approval state-machine contracts | Candidate identity vault and encrypted connector tokens |
 | Artefact, receipt, and event-envelope formats | Browser-worker fleet, ATS/portal adapters, and credential handoff |

@@ -7,12 +7,12 @@ from typing import Optional, List, Dict, Any
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
-# Initialize FastMCP Server for Tayari AI Platform
+# Initialize FastMCP Server for Jobscout AI Platform
 mcp = FastMCP(
-    "Tayari Job Search & Career Intelligence MCP",
+    "Jobscout Job Search & Career Intelligence MCP",
     instructions=(
-        "Tayari MCP Server allows AI assistants (Cursor, Claude Desktop, Ollama) to interact "
-        "with your local-first Tayari job search pipeline. Search jobs, analyze skill gaps, "
+        "Jobscout MCP Server allows AI assistants (Cursor, Claude Desktop, Ollama) to interact "
+        "with your local-first Jobscout job search pipeline. Search jobs, analyze skill gaps, "
         "tailor resumes, run truth-gate guardrails, manage your Interview Board, and query "
         "your personal career knowledge graph."
     )
@@ -32,7 +32,7 @@ def _validated_api_url(raw_url: str) -> str:
 TAYARI_API_URL = _validated_api_url(os.getenv("TAYARI_API_URL", "http://localhost:8085"))
 TAYARI_API_KEY = os.getenv("TAYARI_API_KEY")
 if not TAYARI_API_KEY:
-    raise RuntimeError("TAYARI_API_KEY environment variable is required to start Tayari MCP Server.")
+    raise RuntimeError("TAYARI_API_KEY environment variable is required to start Jobscout MCP Server.")
 
 
 def _handle_api_error(e: Exception, path: str) -> dict:
@@ -55,12 +55,12 @@ def _handle_api_error(e: Exception, path: str) -> dict:
     elif isinstance(e, (urllib.error.URLError, ConnectionError, socket.error)):
         if isinstance(getattr(e, "reason", None), socket.timeout) or isinstance(e, socket.timeout):
             logging.error("MCP API Timeout path=%s err=%s", path, e)
-            return {"error": "Request timed out connecting to Tayari backend", "type": "timeout", "path": path}
+            return {"error": "Request timed out connecting to Jobscout backend", "type": "timeout", "path": path}
         logging.error("MCP API Connection Error path=%s err=%s", path, e)
         return {"error": "Backend connection failed", "type": "connection_error", "path": path}
     elif isinstance(e, TimeoutError):
         logging.error("MCP API Timeout Error path=%s err=%s", path, e)
-        return {"error": "Request timed out connecting to Tayari backend", "type": "timeout", "path": path}
+        return {"error": "Request timed out connecting to Jobscout backend", "type": "timeout", "path": path}
 
     logging.error("MCP Unexpected Error path=%s err=%s", path, e)
     return {"error": "Unexpected server error", "type": "unexpected_error", "path": path}
@@ -256,13 +256,13 @@ def queue_autopilot(title: str, company: str, location: str = "", url: str = "",
             "url": url,
         },
         "apply_url": url,
-        "notes": "Queued by the Tayari MCP review workflow",
+        "notes": "Queued by the Jobscout MCP review workflow",
     })
 
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True))
 def optimize_resume(resume_id: str, job_description: str) -> dict:
-    """Run Tayari's reflective optimizer loop on a resume against a job description.
+    """Run Jobscout's reflective optimizer loop on a resume against a job description.
 
     Returns score deltas (before/after) and the tailored text.
     """
@@ -280,7 +280,7 @@ def optimize_resume(resume_id: str, job_description: str) -> dict:
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
 def check_guardrails(text: str) -> dict:
-    """Run Tayari's authenticity guardrails (truthfulness check & keyword-stuffing detector) on resume or letter text."""
+    """Run Jobscout's authenticity guardrails (truthfulness check & keyword-stuffing detector) on resume or letter text."""
     res = _post("/api/v1/guardrails/truth-check", {"text": text, "resume_text": text})
     if isinstance(res, dict) and "error" in res:
         return res

@@ -161,7 +161,7 @@ func (s *Server) handleExtensionQuickATS(w http.ResponseWriter, r *http.Request)
 	query := `SELECT id, title, original_text FROM resumes WHERE user_id=$1 ORDER BY created_at DESC LIMIT 1`
 	err := s.DB.Conn.QueryRowContext(r.Context(), query, user.ID).Scan(&resumeID, &resumeTitle, &resumeText)
 	if err != nil {
-		s.respondError(w, http.StatusBadRequest, "No resume found. Add a resume in Job Tayari first.")
+		s.respondError(w, http.StatusBadRequest, "No resume found. Add a resume in Jobscout first.")
 		return
 	}
 

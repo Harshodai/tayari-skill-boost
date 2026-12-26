@@ -7,13 +7,13 @@ const sections = [
     icon: Server,
     title: "Self-hosted deployments",
     content:
-      "When an operator runs Tayari on their own infrastructure, the operator controls the database, logs, backups, model endpoints, and network egress. Resume files and job details remain within that environment unless the operator enables an external provider or integration. Self-hosting is not a promise that every configured provider is local.",
+      "When an operator runs Jobscout on their own infrastructure, the operator controls the database, logs, backups, model endpoints, and network egress. Resume files and job details remain within that environment unless the operator enables an external provider or integration. Self-hosting is not a promise that every configured provider is local.",
   },
   {
     icon: Eye,
     title: "Hosted deployments and AI providers",
     content:
-      "In a hosted deployment, account data is processed by the Tayari services that the operator has deployed. AI requests may be sent to the configured model provider. The provider, model, endpoint, and retention terms can differ by deployment, so review the provider disclosure and the privacy ledger before uploading sensitive material. Tayari does not claim that every provider has identical training or retention policies.",
+      "In a hosted deployment, account data is processed by the Jobscout services that the operator has deployed. AI requests may be sent to the configured model provider. The provider, model, endpoint, and retention terms can differ by deployment, so review the provider disclosure and the privacy ledger before uploading sensitive material. Jobscout does not claim that every provider has identical training or retention policies.",
   },
   {
     icon: Database,
@@ -45,8 +45,8 @@ const Privacy = () => {
   return (
     <Layout>
       <Seo
-        title="Privacy Policy — Job Tayari"
-        description="How Job Tayari collects, stores, and protects your resume and application data, including self-hosting and data deletion options."
+        title="Privacy Policy — Jobscout"
+        description="How Jobscout collects, stores, and protects your resume and application data, including self-hosting and data deletion options."
         path="/privacy"
       />
       <div className="min-h-screen bg-gradient-hero py-20">

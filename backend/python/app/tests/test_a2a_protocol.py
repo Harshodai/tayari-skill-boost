@@ -29,7 +29,7 @@ def test_agent_registry():
 def test_system_agent_card():
     registry = AgentRegistry.get_instance()
     card = registry.get_system_agent_card()
-    assert card.name == "Tayari AI Multi-Agent Platform"
+    assert card.name == "Jobscout AI Multi-Agent Platform"
     assert len(card.capabilities) >= 5
 
 

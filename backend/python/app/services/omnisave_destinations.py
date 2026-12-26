@@ -129,7 +129,7 @@ async def _deliver(destination: DestinationName, target: str, token: str, event_
             {
                 "parent": {"database_id": database_id},
                 "properties": {"Name": {"title": [{"text": {"content": (rows[1][0] if len(rows) > 1 else "OmniSave export")[:240]}}]}},
-                "children": [{"object": "block", "type": "paragraph", "paragraph": {"rich_text": [{"type": "text", "text": {"content": f"JobTayari OmniSave export event {event_key}"}}]}}],
+                "children": [{"object": "block", "type": "paragraph", "paragraph": {"rich_text": [{"type": "text", "text": {"content": f"Jobscout OmniSave export event {event_key}"}}]}}],
             },
             {"Notion-Version": "2022-06-28"},
         )
@@ -142,7 +142,7 @@ async def _deliver(destination: DestinationName, target: str, token: str, event_
     if destination == "miro":
         board_id = _require(target, "board_id")
         title = rows[1][0] if len(rows) > 1 else "OmniSave export"
-        return await _request(transport, "POST", f"https://api.miro.com/v1/boards/{quote(board_id, safe='')}/cards", token, event_key, {"data": {"title": title[:240], "description": f"JobTayari OmniSave export event {event_key}"}})
+        return await _request(transport, "POST", f"https://api.miro.com/v1/boards/{quote(board_id, safe='')}/cards", token, event_key, {"data": {"title": title[:240], "description": f"Jobscout OmniSave export event {event_key}"}})
     raise DestinationConfigurationError("unsupported_destination")
 
 

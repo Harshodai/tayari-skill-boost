@@ -75,7 +75,7 @@ export default function ExtensionOnboarding() {
     {
       icon: <Globe className="w-5 h-5 text-primary" />,
       title: "Save Any Job",
-      description: "Save jobs from any website to your Tayari dashboard",
+      description: "Save jobs from any website to your Jobscout dashboard",
     },
   ];
 
@@ -86,9 +86,9 @@ export default function ExtensionOnboarding() {
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-primary/70 shadow-lg mb-4">
             <Puzzle className="w-8 h-8 text-white" />
           </div>
-          <h1 className="text-3xl font-bold tracking-tight">Tayari Browser Extension</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Jobscout Browser Extension</h1>
           <p className="text-muted-foreground text-lg">
-            Supercharge your job search with the Tayari browser companion
+            Supercharge your job search with the Jobscout browser companion
           </p>
         </div>
 
@@ -134,7 +134,7 @@ export default function ExtensionOnboarding() {
                     <li>Enable <strong>Developer mode</strong> (toggle in top right)</li>
                     <li>Click <strong>Load unpacked</strong></li>
                     <li>Select the <code className="bg-background px-1.5 py-0.5 rounded">/extension</code> directory</li>
-                    <li>The Tayari icon will appear in your toolbar</li>
+                    <li>The Jobscout icon will appear in your toolbar</li>
                   </ol>
                 </div>
                 <Button

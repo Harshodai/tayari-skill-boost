@@ -55,7 +55,7 @@ describe("truthfulness and accessibility release contracts", () => {
   it("renders privacy retention controls without absolute local-only guarantees", () => {
     renderWithRouter(<Privacy />);
     expect(screen.getByText("Retention and deletion")).toBeInTheDocument();
-    expect(screen.getByText(/Tayari does not claim that every provider has identical/i)).toBeInTheDocument();
+    expect(screen.getByText(/Jobscout does not claim that every provider has identical/i)).toBeInTheDocument();
     expect(screen.queryByText("100% Local Self-Hosting Support")).not.toBeInTheDocument();
   });
 });

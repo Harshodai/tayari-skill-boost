@@ -161,7 +161,7 @@ async def get_hermes_config(_user_id: str = Depends(get_current_user)):
     user_id = _user_id
     
     # Generate the custom config.yaml contents for local Hermes Agent configuration.
-    config_yaml = f"""# Tayari synced Hermes Agent Configuration
+    config_yaml = f"""# Jobscout synced Hermes Agent Configuration
 # Place this file in ~/.hermes/config.yaml or %USERPROFILE%\\.hermes\\config.yaml
 
 gateway:
@@ -171,7 +171,7 @@ gateway:
 
 providers:
   tayari:
-    label: "Tayari AI Platform"
+    label: "Jobscout AI Platform"
     base_url: "https://api.tayari.app/api/v1"
     api_key: "tayari_{user_id.replace('-', '')}"
     default_model: "gpt-4o-mini"

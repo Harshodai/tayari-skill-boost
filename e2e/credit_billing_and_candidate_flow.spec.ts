@@ -7,7 +7,7 @@ const API_URL = 'http://127.0.0.1:8085/api';
 const TEST_PASSWORD = 'TayariTestPass12345!';
 const TEST_NAME = 'Candidate Verification User';
 
-test.describe.serial('Tayari Skill Boost — Credit Billing, Candidate Flow & Local Stack Verification', () => {
+test.describe.serial('Jobscout — Credit Billing, Candidate Flow & Local Stack Verification', () => {
 
   const uniqueId = Date.now();
   const testEmail = `candidate-${uniqueId}@tayari.app`;

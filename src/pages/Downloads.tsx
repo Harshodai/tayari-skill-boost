@@ -27,9 +27,9 @@ export default function Downloads() {
       <main className="mx-auto max-w-6xl px-6 py-16">
         <FadeIn className="mx-auto max-w-3xl text-center">
           <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Download className="h-7 w-7" /></div>
-          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-primary">Job Tayari Desktop</p>
+          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-primary">Jobscout Desktop</p>
           <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Your career workspace, installed.</h1>
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">Use the same Job Tayari account on the web and desktop app. Sign in once, keep your session, and continue your work from the native client.</p>
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">Use the same Jobscout account on the web and desktop app. Sign in once, keep your session, and continue your work from the native client.</p>
         </FadeIn>
         <section className="mt-12 grid gap-6 md:grid-cols-3" aria-label="Desktop downloads">
           {DESKTOP_DOWNLOADS.map((download) => {
@@ -42,7 +42,7 @@ export default function Downloads() {
             </Card>;
           })}
         </section>
-        <FadeIn className="mx-auto mt-8 max-w-3xl rounded-2xl border border-primary/30 bg-primary/5 p-6"><div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="font-semibold">Chrome side panel</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Open Job Tayari beside job pages for context, fit analysis, review queues, and approval-gated autofill.</p></div><Button asChild><a href={CHROME_EXTENSION_DOWNLOAD_URL} target="_blank" rel="noreferrer"><Download className="mr-2 h-4 w-4" /> Install extension</a></Button></div></FadeIn>
+        <FadeIn className="mx-auto mt-8 max-w-3xl rounded-2xl border border-primary/30 bg-primary/5 p-6"><div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="font-semibold">Chrome side panel</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Open Jobscout beside job pages for context, fit analysis, review queues, and approval-gated autofill.</p></div><Button asChild><a href={CHROME_EXTENSION_DOWNLOAD_URL} target="_blank" rel="noreferrer"><Download className="mr-2 h-4 w-4" /> Install extension</a></Button></div></FadeIn>
         <FadeIn className="mx-auto mt-12 max-w-3xl rounded-2xl border border-border/60 bg-muted/20 p-6"><h2 className="font-semibold">Release channel</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Downloads are served from the signed release channel. View release status and checksums on GitHub.</p><Button variant="outline" asChild className="mt-4"><a href={DESKTOP_RELEASE_URL} target="_blank" rel="noreferrer">View release notes <ExternalLink className="ml-2 h-4 w-4" /></a></Button></FadeIn>
       </main>
     </div>

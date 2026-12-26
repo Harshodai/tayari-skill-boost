@@ -53,7 +53,7 @@ const Help = () => {
     {
       icon: HelpCircle,
       title: "Getting Started",
-      description: "New to Job Tayari? Start here for the basics",
+      description: "New to Jobscout? Start here for the basics",
       articles: 5
     }
   ];
@@ -77,7 +77,7 @@ const Help = () => {
               Help <span className="text-gradient">Center</span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
-              Find answers to your questions and learn how to get the most out of Job Tayari.
+              Find answers to your questions and learn how to get the most out of Jobscout.
             </p>
 
             {/* Search Bar */}

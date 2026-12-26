@@ -22,9 +22,9 @@ class SamplePydanticSchema(BaseModel):
 @pytest.mark.asyncio
 async def test_llm_json_pydantic_validation():
     """Test llm_json with mock/direct Pydantic model validation."""
-    raw_json = '{"name": "Tayari Dev", "age": 28, "tags": ["python", "a2a", "mcp"]}'
+    raw_json = '{"name": "Jobscout Dev", "age": 28, "tags": ["python", "a2a", "mcp"]}'
     parsed = SamplePydanticSchema.model_validate_json(raw_json)
-    assert parsed.name == "Tayari Dev"
+    assert parsed.name == "Jobscout Dev"
     assert parsed.age == 28
     assert "a2a" in parsed.tags
 

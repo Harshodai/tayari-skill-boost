@@ -38,8 +38,8 @@ const About = () => {
   return (
     <Layout>
       <Seo
-        title="About Job Tayari — Our Approach to AI Career Tooling"
-        description="Why Job Tayari exists, how the glass-box agent pipeline works, and the principles behind our privacy-first, self-hostable career platform."
+        title="About Jobscout — Our Approach to AI Career Tooling"
+        description="Why Jobscout exists, how the glass-box agent pipeline works, and the principles behind our privacy-first, self-hostable career platform."
         path="/about"
       />
       <div className="min-h-screen bg-gradient-hero py-12 md:py-20">
@@ -47,7 +47,7 @@ const About = () => {
         <section className="py-12 md:py-16">
           <div className="container mx-auto px-4 text-center">
             <h1 className="font-display text-balance text-4xl md:text-6xl font-bold mb-6 tracking-tight">
-              About <span className="text-gradient">Job Tayari</span>
+              About <span className="text-gradient">Jobscout</span>
             </h1>
             <p className="text-balance text-lg md:text-xl text-muted-foreground max-w-prose mx-auto mb-8 leading-relaxed">
               We build observable, candidate-controlled career workflows for software engineers.
@@ -86,7 +86,7 @@ const About = () => {
               <div className="space-y-4 text-muted-foreground leading-relaxed max-w-prose mx-auto text-balance">
                 <p>
                   Most career tools are disconnected point solutions—a resume scanner, a separate spreadsheet,
-                  a mock interview bot. Job Tayari runs the <strong>whole chain—resume to interview—as one
+                  a mock interview bot. Jobscout runs the <strong>whole chain—resume to interview—as one
                   observable pipeline you can watch execute</strong>.
                 </p>
                 <p>
@@ -139,12 +139,12 @@ const About = () => {
               </h2>
               <div className="space-y-4 text-muted-foreground leading-relaxed max-w-prose mx-auto text-balance">
                 <p>
-                  Job Tayari was founded on a simple observation: talented engineers were being filtered out
+                  Jobscout was founded on a simple observation: talented engineers were being filtered out
                   not because they lacked technical capability, but because resume parsing heuristics and
                   applicant tracking systems operate on specific keyword patterns.
                 </p>
                 <p>
-                  "Tayari" means "ready" in Swahili. We built Job Tayari to give candidates the tools to prepare,
+                  "Jobscout" means "ready" in Swahili. We built Jobscout to give candidates the tools to prepare,
                   tailor, and inspect their application materials with full transparency, ensuring every claim
                   is backed by genuine experience.
                 </p>

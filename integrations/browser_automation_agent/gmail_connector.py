@@ -25,7 +25,7 @@ def fetch_latest_verification_code(
     """Fetch the latest verification code sent by a company from the user's connected inbox.
 
     Args:
-        api_base_url: Base URL of Tayari Go Gateway (e.g. http://localhost:8085).
+        api_base_url: Base URL of Jobscout Go Gateway (e.g. http://localhost:8085).
         auth_token: JWT bearer token of the user.
         company_name: Name of company sending verification code (e.g. Greenhouse, Lever).
 

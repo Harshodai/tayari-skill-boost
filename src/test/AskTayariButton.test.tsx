@@ -21,8 +21,8 @@ test("renders an accessible desktop header control and discloses the candidate-c
   renderAssistant("header");
 
   const trigger = screen.getByTestId("tayari-assistant-header");
-  expect(trigger).toHaveAttribute("aria-label", "Open Tayari AI, your personalised career co-pilot");
-  expect(trigger).toHaveTextContent("Tayari AI");
+  expect(trigger).toHaveAttribute("aria-label", "Open Jobscout AI, your personalised career co-pilot");
+  expect(trigger).toHaveTextContent("Jobscout AI");
 
   fireEvent.click(trigger);
 
@@ -35,7 +35,7 @@ test("renders a mobile fixed launcher and routes a selected assistant action to 
 
   const trigger = screen.getByTestId("tayari-assistant-mobile");
   expect(trigger.className).toContain("fixed");
-  expect(trigger).toHaveAttribute("aria-label", "Open Tayari AI, your personalised career co-pilot");
+  expect(trigger).toHaveAttribute("aria-label", "Open Jobscout AI, your personalised career co-pilot");
 
   fireEvent.click(trigger);
   fireEvent.click(screen.getByRole("button", { name: /Find matching jobs/i }));

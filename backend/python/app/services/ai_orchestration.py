@@ -1,4 +1,4 @@
-"""Deterministic orchestration policy primitives for Tayari AI runs.
+"""Deterministic orchestration policy primitives for Jobscout AI runs.
 
 This module deliberately does not call a model or execute a tool. It provides
 stable policy decisions that callers can test, trace, and enforce:

@@ -340,7 +340,7 @@ function registerIpcHandlers() {
   ipcMain.handle("desktop:pick-files", async (event) => {
     assertTrustedSender(event);
     const result = await dialog.showOpenDialog({
-      title: "Choose files for Job Tayari",
+      title: "Choose files for Jobscout",
       properties: ["openFile", "multiSelections"],
       filters: [
         { name: "Career files", extensions: ["pdf", "doc", "docx", "txt", "md"] },

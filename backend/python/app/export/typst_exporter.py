@@ -1,4 +1,4 @@
-"""Typst ATS Typesetting Exporter — Tayari AI Engine.
+"""Typst ATS Typesetting Exporter — Jobscout AI Engine.
 
 Compiles resume Knowledge Graph / profile JSON into bulletproof, single-page,
 ATS-optimized PDF documents using the Typst typesetting system (Rust-based).

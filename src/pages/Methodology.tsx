@@ -159,7 +159,7 @@ const Methodology = () => {
             </h2>
             <div className="space-y-4 text-muted-foreground leading-relaxed text-sm">
               <p>
-                Job Tayari surfaces a <strong>per-ATS estimate</strong> — separate scores for
+                Jobscout surfaces a <strong>per-ATS estimate</strong> — separate scores for
                 Workday, Greenhouse, and iCIMS — computed heuristically from the keyword-match,
                 format, and structure dimensions our engine already measures. Each estimate carries
                 a <strong>confidence band</strong> (e.g. <code>72 ± 8</code>) reflecting how much

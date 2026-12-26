@@ -13,7 +13,7 @@ test.beforeAll(async () => {
   }
 });
 
-test.describe('Tayari Skill Boost — Full Feature End-to-End Visual Audit', () => {
+test.describe('Jobscout — Full Feature End-to-End Visual Audit', () => {
   test.setTimeout(120000);
 
   test('Capture screenshots of all features and pages', async ({ page }) => {

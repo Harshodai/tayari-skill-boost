@@ -31,8 +31,7 @@ export function Logo({ className, showText = true }: LogoProps) {
       </div>
       {showText && (
         <span className="font-display text-xl font-bold text-foreground tracking-tight flex items-center">
-          <span>Job</span>
-          <span className="text-gradient">Tayari</span>
+          <span className="text-gradient">Jobscout</span>
           <span className="w-1.5 h-1.5 rounded-full bg-primary ml-1 animate-pulse-slow shrink-0" />
         </span>
       )}

@@ -119,7 +119,7 @@ export interface PetTopic {
 export const PET_TOPICS: PetTopic[] = [
   {
     id: "what",
-    question: "What is Job Tayari?",
+    question: "What is Jobscout?",
     answer:
       "One workspace for the whole job hunt: find roles, tailor your resume to each one, draft the cover letter, track the application, and prep for the interview. Instead of five tools that don't talk to each other, every step reuses the same profile and resume.",
     mood: "wave",

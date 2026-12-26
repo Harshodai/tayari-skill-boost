@@ -13,7 +13,7 @@ test.beforeAll(async () => {
   }
 });
 
-test.describe('Tayari Skill Boost — End-to-End Regression & Interactive UI Audit', () => {
+test.describe('Jobscout — End-to-End Regression & Interactive UI Audit', () => {
 
   test('Interactive flow audit and screenshot capture', async ({ page }) => {
     // 1. Auth Page Sign-In Interactive Flow

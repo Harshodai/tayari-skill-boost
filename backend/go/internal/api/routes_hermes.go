@@ -376,7 +376,7 @@ func (s *Server) handleHermesContext(w http.ResponseWriter, r *http.Request) {
 		"profile":         profileMap,
 		"profile_summary": profileSummaryText,
 		"latest_resume":   latestResume,
-		"instructions": "Use the Tayari Job Companion API (jobs/search, jobs/company-research, applications) on behalf of " +
+		"instructions": "Use the Jobscout Job Companion API (jobs/search, jobs/company-research, applications) on behalf of " +
 			"this user. Prefer profile desired_roles, skills, and locations. Operate in " +
 			"Review Mode: queue applications for human approval, never auto-submit without consent.",
 	})

@@ -117,7 +117,7 @@ def build_digest_email(events: List[NotificationEvent]) -> Optional[Dict[str, An
     prepared = [e for e in events if e.event_type == "chain.prepared"]
     followups = [e for e in events if e.event_type == "followup.due"]
 
-    subject = f"Tayari Digest: {len(matches)} new matches, {len(prepared)} drafts ready"
+    subject = f"Jobscout Digest: {len(matches)} new matches, {len(prepared)} drafts ready"
     body_lines = ["While you were away:\n"]
 
     if matches:
@@ -129,7 +129,7 @@ def build_digest_email(events: List[NotificationEvent]) -> Optional[Dict[str, An
     if followups:
         body_lines.append(f"\n• {len(followups)} follow-up nudge(s) due.")
 
-    body_lines.append("\nManage preferences or unsubscribe in your Tayari Settings.")
+    body_lines.append("\nManage preferences or unsubscribe in your Jobscout Settings.")
     return {
         "subject": subject,
         "body": "\n".join(body_lines),

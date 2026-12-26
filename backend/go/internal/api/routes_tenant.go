@@ -29,10 +29,10 @@ func (s *Server) routesTenant(r chi.Router) {
 func (s *Server) handleGetTenantBranding(w http.ResponseWriter, r *http.Request) {
 	tenant, ok := r.Context().Value(contextKeyTenant).(*models.Tenant)
 	if !ok || tenant == nil {
-		// Return default Tayari branding
+		// Return default Jobscout branding
 		s.respondJSON(w, http.StatusOK, map[string]interface{}{
 			"id":              nil,
-			"name":            "Tayari",
+			"name":            "Jobscout",
 			"domain":          "localhost",
 			"logo_url":        nil,
 			"primary_color":   "#6366f1",

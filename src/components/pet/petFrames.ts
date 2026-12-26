@@ -1,5 +1,5 @@
 /**
- * ASCII frame sets for the Tayari companion pet.
+ * ASCII frame sets for the Jobscout companion pet.
  *
  * Modelled on the frame-driven ASCII animation used by the Codex CLI TUI
  * (`codex-rs/tui/src/ascii_animation.rs` + `frames.rs`): a state owns an

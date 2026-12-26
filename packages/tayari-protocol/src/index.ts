@@ -1,7 +1,7 @@
 /**
- * Tayari Protocol is a portable contract package. It intentionally contains no
+ * Jobscout Protocol is a portable contract package. It intentionally contains no
  * connector credentials, browser automation, candidate storage, or final-submit
- * implementation. Those stay in the managed Tayari Cloud product.
+ * implementation. Those stay in the managed Jobscout Cloud product.
  */
 
 export const APPLICATION_STAGES = [

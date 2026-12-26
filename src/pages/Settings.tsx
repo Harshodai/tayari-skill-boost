@@ -846,7 +846,7 @@ const Settings = () => {
             <Card className="animate-fade-in-up">
               <CardHeader>
                 <CardTitle>Display Preferences</CardTitle>
-                <CardDescription>Customize how Job Tayari looks and feels</CardDescription>
+                <CardDescription>Customize how Jobscout looks and feels</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 {[
@@ -965,7 +965,7 @@ const Settings = () => {
                     <p className="font-medium text-foreground">Gmail Inbox Sync</p>
                     <p className="text-sm text-muted-foreground">
                       {gmailConnected
-                        ? "Connected. Job Tayari is actively parsing relevant recruitment emails."
+                        ? "Connected. Jobscout is actively parsing relevant recruitment emails."
                         : "Disconnected. Connect to authorize automatic parsing of interview requests."}
                     </p>
                   </div>
@@ -1023,7 +1023,7 @@ const Settings = () => {
               <CardHeader>
                 <CardTitle>Desktop Agent Integration</CardTitle>
                 <CardDescription>
-                  Configure local autonomous agents (Job Tayari Desktop Agent, Claude Desktop) to control your Job Tayari board
+                  Configure local autonomous agents (Jobscout Desktop Agent, Claude Desktop) to control your Jobscout board
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
@@ -1093,7 +1093,7 @@ const Settings = () => {
                 <div className="space-y-3">
                   <h4 className="font-semibold text-foreground">Manual Config Registration</h4>
                   <p className="text-sm text-muted-foreground">
-                    To manually integrate Job Tayari with Claude Desktop or Cursor, append this block to your local `mcp.json` file:
+                    To manually integrate Jobscout with Claude Desktop or Cursor, append this block to your local `mcp.json` file:
                   </p>
                   <pre className="p-4 rounded-lg bg-zinc-950 text-zinc-200 font-mono text-xs overflow-x-auto border border-border">
 {`{

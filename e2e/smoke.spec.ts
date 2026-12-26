@@ -8,7 +8,7 @@ test.skip(!TEST_PASS, "E2E_TEST_PASSWORD is required for authenticated smoke che
 const TEST_EMAIL = `e2e-test-suite-${Date.now()}@example.com`;
 const E2E_CLIENT_HEADERS = { 'X-Tayari-Test-Client': `smoke-${Date.now()}` };
 
-test.describe('Tayari Skill Boost — End to End Smoke', () => {
+test.describe('Jobscout — End to End Smoke', () => {
 
   test.beforeAll(async ({ request }) => {
     const res = await request.post(`${API_URL}/auth/register`, {

@@ -66,7 +66,7 @@ export default function Credits() {
   return (
     <AppShell>
       <Seo
-        title="Credits — Job Tayari"
+        title="Credits — Jobscout"
         description="See your credit balance, the packs you bought, and every credit charged for a verified submission."
         path="/credits"
         noindex

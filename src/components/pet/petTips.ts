@@ -8,11 +8,11 @@ export interface PetTip {
 }
 
 /**
- * What the pet tells the user about Job Tayari. Kept factual — every line maps
+ * What the pet tells the user about Jobscout. Kept factual — every line maps
  * to a surface that actually exists in the app.
  */
 export const PET_TIPS: PetTip[] = [
-  { text: "Hi, I'm Tay — your Job Tayari companion.", mood: "wave" },
+  { text: "Hi, I'm Tay — your Jobscout companion.", mood: "wave" },
   { text: "Upload a resume and I'll score it against any job description.", mood: "idle" },
   { text: "Smart Search ranks live roles by how well they match your profile.", mood: "thinking" },
   { text: "AutoPilot chains it all: save the job, tailor the resume, draft the cover letter.", mood: "thinking" },

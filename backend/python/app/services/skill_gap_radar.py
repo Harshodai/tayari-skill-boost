@@ -1,4 +1,4 @@
-"""Skill Gap Radar & Free Resource Engine — Tayari AI Engine.
+"""Skill Gap Radar & Free Resource Engine — Jobscout AI Engine.
 
 Compares resume Knowledge Graph skills against target Job Descriptions.
 Identifies missing technical & domain skills and attaches curated free learning resources.

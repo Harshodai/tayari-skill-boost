@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Job Tayari Browser Companion",
+  "name": "Jobscout Browser Companion",
   "version": "3.2.0",
-  "description": "A candidate-controlled Job Tayari side panel for understanding job pages, preparing applications, and keeping reviewable career workflows in sync.",
+  "description": "A candidate-controlled Jobscout side panel for understanding job pages, preparing applications, and keeping reviewable career workflows in sync.",
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'none'"
   },
@@ -111,7 +111,7 @@
       "48": "icons/icon48.png",
       "128": "icons/icon128.png"
     },
-    "default_title": "Open Job Tayari side panel"
+    "default_title": "Open Jobscout side panel"
   },
   "icons": {
     "16": "icons/icon16.png",

@@ -1,1 +1,1 @@
-"""FastAPI routers for the Tayari AI Engine."""
+"""FastAPI routers for the Jobscout AI Engine."""

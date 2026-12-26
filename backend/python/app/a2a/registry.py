@@ -51,8 +51,8 @@ class AgentRegistry:
             all_capabilities.extend(allowed)
 
         return AgentCard(
-            name="Tayari AI Multi-Agent Platform",
-            description="Production Tayari Agent-to-Agent Platform exposing authorized specialized career agents.",
+            name="Jobscout AI Multi-Agent Platform",
+            description="Production Jobscout Agent-to-Agent Platform exposing authorized specialized career agents.",
             version="1.0.0",
             url=host_url,
             capabilities=all_capabilities,

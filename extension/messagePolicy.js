@@ -18,7 +18,7 @@
     'open_tayari',
   ]);
 
-  // Origins the Tayari web app is served from (must stay in sync with the
+  // Origins the Jobscout web app is served from (must stay in sync with the
   // `externally_connectable.matches` allowlist in manifest.json). Messages
   // from these origins may only request WEB_APP_ACTIONS — never the
   // content-script or extension-page actions above.
@@ -99,7 +99,7 @@
     }
 
     // The secure page bridge is itself a content script injected into trusted
-    // JobTayari app pages. It may forward only the narrow WEB_APP_ACTIONS set;
+    // Jobscout app pages. It may forward only the narrow WEB_APP_ACTIONS set;
     // it must never gain content-script UI, native, or agent-control actions.
     if (isTrustedAppOrigin(sender.url || '')) return WEB_APP_ACTIONS.has(action);
 

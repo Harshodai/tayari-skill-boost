@@ -284,8 +284,8 @@ const Pricing = () => {
   return (
     <Layout>
       <Seo
-        title="Job Tayari Pricing — Credit Packs for Verified Submissions"
-        description="Transparent credit-pack pricing for Job Tayari. Pay for verified application submissions instead of a locked-in monthly subscription."
+        title="Jobscout Pricing — Credit Packs for Verified Submissions"
+        description="Transparent credit-pack pricing for Jobscout. Pay for verified application submissions instead of a locked-in monthly subscription."
         path="/pricing"
       />
       <div className="min-h-screen bg-gradient-hero py-20">

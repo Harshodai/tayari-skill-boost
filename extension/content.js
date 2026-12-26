@@ -16,7 +16,7 @@
       contentTrust: 'untrusted',
     };
   }
-// Tayari Browser Extension — Content Script (Job Detection + Autofill + Application Tracking)
+// Jobscout Browser Extension — Content Script (Job Detection + Autofill + Application Tracking)
 // v2.0.0 — Agentic Browser Automation MVP
 
 (function() {
@@ -643,7 +643,7 @@
         return profileData;
       }
     } catch (e) {
-      console.error('Tayari: Failed to load profile data', e);
+      console.error('Jobscout: Failed to load profile data', e);
       lastProfileLoadFailed = true;
     }
     return null;
@@ -815,7 +815,7 @@
     
     panel.innerHTML = `
       <div class="tayari-panel-header">
-        <div class="tayari-logo">Tayari</div>
+        <div class="tayari-logo">Jobscout</div>
         <button class="tayari-close" id="tayari-close">×</button>
       </div>
       <div class="tayari-panel-body">
@@ -829,7 +829,7 @@
           </div>
           <div class="tayari-actions">
             <button class="tayari-btn tayari-btn-primary" id="tayari-btn-save">
-              <span class="tayari-icon">💾</span> Save to Tayari
+              <span class="tayari-icon">💾</span> Save to Jobscout
             </button>
             <button class="tayari-btn tayari-btn-secondary" id="tayari-btn-queue">
               <span class="tayari-icon">📋</span> Queue for Review
@@ -889,7 +889,7 @@
             btn.innerHTML = '<span class="tayari-icon">✅</span> Saved!';
             btn.classList.add('tayari-btn-success');
             setTimeout(() => {
-              btn.innerHTML = '<span class="tayari-icon">💾</span> Save to Tayari';
+              btn.innerHTML = '<span class="tayari-icon">💾</span> Save to Jobscout';
               btn.classList.remove('tayari-btn-success');
               btn.disabled = false;
             }, 2000);
@@ -900,7 +900,7 @@
           btn.innerHTML = '<span class="tayari-icon">❌</span> Error';
           btn.classList.add('tayari-btn-error');
           setTimeout(() => {
-            btn.innerHTML = '<span class="tayari-icon">💾</span> Save to Tayari';
+            btn.innerHTML = '<span class="tayari-icon">💾</span> Save to Jobscout';
             btn.classList.remove('tayari-btn-error');
             btn.disabled = false;
           }, 2000);
@@ -995,7 +995,7 @@
           status.classList.add('tayari-status-warning');
         } else {
           btn.innerHTML = '<span class="tayari-icon">⚠️</span> No Fields Found';
-          status.textContent = 'No matching form fields found. Make sure your profile is complete in Tayari.';
+          status.textContent = 'No matching form fields found. Make sure your profile is complete in Jobscout.';
           status.classList.add('tayari-status-warning');
         }
         setTimeout(() => {

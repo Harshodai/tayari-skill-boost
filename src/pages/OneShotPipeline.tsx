@@ -149,7 +149,7 @@ export default function OneShotPipeline() {
                 One-Shot Autopilot Console
               </h1>
               <p className="text-muted-foreground text-sm max-w-2xl">
-                Enter target role details once. Tayari prepares a fit audit, tailored resume, cover-letter draft, candidate-controlled application package, outreach draft, and interview-prep materials for your review.
+                Enter target role details once. Jobscout prepares a fit audit, tailored resume, cover-letter draft, candidate-controlled application package, outreach draft, and interview-prep materials for your review.
               </p>
             </div>
             <Badge variant="outline" className="px-4 py-2 text-sm font-medium border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-500/5">

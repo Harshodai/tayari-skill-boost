@@ -2,7 +2,7 @@
 
 LinkedIn's User Agreement §8.2 prohibits bots, scrapers, and automated
 interfaces. Enforcement is account termination of the *end user* — not us.
-Any JobTayari feature that automates a LinkedIn action (submit, connect,
+Any Jobscout feature that automates a LinkedIn action (submit, connect,
 message, profile scrape, Easy Apply) puts the user's account at risk.
 
 Policy: exclude LinkedIn from automated action entirely. LinkedIn stays

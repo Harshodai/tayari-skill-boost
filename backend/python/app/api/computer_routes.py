@@ -1,4 +1,4 @@
-"""Tayari Computer control-plane routes.
+"""Jobscout Computer control-plane routes.
 
 The gateway must supply a verified subject/tenant binding. These endpoints do
 not accept caller-selected identity or tenant headers from direct callers.
@@ -37,7 +37,7 @@ from app.services.db import get_pool
 from app.services.provenance import ProvenanceError, ProvenanceUnavailable, payload_hash, provenance_service
 
 logger = logging.getLogger(__name__)
-router = APIRouter(prefix="/api/v1/computer", tags=["Tayari Computer"])
+router = APIRouter(prefix="/api/v1/computer", tags=["Jobscout Computer"])
 _BRIDGE_REPLAY_PROTECTOR = ComputerGrantReplayProtector()
 
 

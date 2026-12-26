@@ -104,10 +104,10 @@ export default function OAuthConsent() {
         <CardHeader>
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5" />
-            <CardTitle>Connect {clientName} to Tayari</CardTitle>
+            <CardTitle>Connect {clientName} to Jobscout</CardTitle>
           </div>
           <CardDescription>
-            {clientName} will be able to act on your Tayari account as you — read your profile,
+            {clientName} will be able to act on your Jobscout account as you — read your profile,
             search your saved jobs, and manage your Interview Board via approved tools.
           </CardDescription>
         </CardHeader>

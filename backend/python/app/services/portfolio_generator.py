@@ -1,4 +1,4 @@
-"""AI Interactive Portfolio Generator — Tayari AI Engine.
+"""AI Interactive Portfolio Generator — Jobscout AI Engine.
 
 Generates responsive, single-page HTML/CSS portfolio websites directly from candidate's
 Knowledge Graph data, showcasing project metrics, skills, experience, and contact CTAs.
@@ -69,7 +69,7 @@ PORTFOLIO_HTML_TEMPLATE = """<!DOCTYPE html>
   </main>
 
   <footer class="border-t border-slate-800 py-8 text-center text-slate-500 text-sm">
-    © 2026 VAR_FULL_NAME. Powered by Tayari AI Engine.
+    © 2026 VAR_FULL_NAME. Powered by Jobscout AI Engine.
   </footer>
 </body>
 </html>

@@ -1,5 +1,5 @@
 """
-Export routes for the Tayari AI Engine (JSON, DOCX, Typst PDF, Resume PDF).
+Export routes for the Jobscout AI Engine (JSON, DOCX, Typst PDF, Resume PDF).
 """
 import asyncio
 import io

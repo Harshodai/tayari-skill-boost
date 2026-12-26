@@ -1,5 +1,5 @@
 /**
- * Tayari Smart ATS Form Autofill Engine
+ * Jobscout Smart ATS Form Autofill Engine
  * Supports Greenhouse, Lever, Ashby, Workday, and generic application portals.
  */
 

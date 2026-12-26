@@ -192,8 +192,8 @@ const BlogPost = () => {
     <Layout>
       {post && (
         <Seo
-          title={`${post.title} — Job Tayari Blog`}
-          description={post.excerpt || `${post.title} on the Job Tayari blog.`}
+          title={`${post.title} — Jobscout Blog`}
+          description={post.excerpt || `${post.title} on the Jobscout blog.`}
           path={`/blog/${post.slug}`}
           ogType="article"
           jsonLd={{
@@ -279,7 +279,7 @@ const BlogPost = () => {
                 <div className="flex flex-wrap items-center gap-6 text-sm text-muted-foreground pb-8 border-b border-border">
                   <div className="flex items-center gap-2">
                     <User className="w-4 h-4" />
-                    <span>{post.author_name || "Job Tayari Team"}</span>
+                    <span>{post.author_name || "Jobscout Team"}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Calendar className="w-4 h-4" />
@@ -468,7 +468,7 @@ const BlogPost = () => {
                         tags: relatedPost.tags || [],
                         is_featured: false,
                         is_success_story: relatedPost.is_success_story || false,
-                        author_name: relatedPost.author_name || "Job Tayari Team",
+                        author_name: relatedPost.author_name || "Jobscout Team",
                         read_time_minutes: relatedPost.read_time_minutes || 5,
                       }}
                     />

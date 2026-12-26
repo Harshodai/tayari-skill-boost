@@ -1,4 +1,4 @@
-"""Recruiter Cold Outreach Copilot — Tayari Python layer.
+"""Recruiter Cold Outreach Copilot — Jobscout Python layer.
 
 All generated company intelligence fields are hypotheses derived from company name alone.
 They MUST be marked with provenance='unverified_hypothesis' and MUST NOT be presented

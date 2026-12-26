@@ -1,5 +1,5 @@
 """
-Strategic analysis and entity routes for the Tayari AI Engine.
+Strategic analysis and entity routes for the Jobscout AI Engine.
 """
 import logging
 from fastapi import APIRouter, Depends, HTTPException

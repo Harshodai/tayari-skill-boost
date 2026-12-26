@@ -76,11 +76,11 @@ export function AskTayariButton({ placement = "floating" }: AskTayariButtonProps
           size="sm"
           onClick={() => setOpen(true)}
           data-testid="tayari-assistant-header"
-          aria-label="Open Tayari AI, your personalised career co-pilot"
+          aria-label="Open Jobscout AI, your personalised career co-pilot"
           className="hidden md:inline-flex h-8 gap-2 border-primary/30 bg-primary/5 px-3 text-xs text-primary hover:bg-primary/10 hover:text-primary"
         >
           <Bot className="h-3.5 w-3.5" />
-          <span className="font-semibold">Tayari AI</span>
+          <span className="font-semibold">Jobscout AI</span>
           <span className="hidden lg:inline text-primary/70">Career co-pilot</span>
         </Button>
       ) : (
@@ -88,7 +88,7 @@ export function AskTayariButton({ placement = "floating" }: AskTayariButtonProps
           type="button"
           onClick={() => setOpen(true)}
           data-testid="tayari-assistant-mobile"
-          aria-label="Open Tayari AI, your personalised career co-pilot"
+          aria-label="Open Jobscout AI, your personalised career co-pilot"
           className={cn(
             "fixed z-40 right-4 bottom-20 h-12 w-12 rounded-full md:hidden",
             "bg-gradient-to-br from-primary to-primary/70 text-primary-foreground shadow-lg",
@@ -105,7 +105,7 @@ export function AskTayariButton({ placement = "floating" }: AskTayariButtonProps
         <SheetContent side="right" className="w-full sm:max-w-md" aria-describedby="tayari-assistant-boundary">
           <SheetHeader>
             <SheetTitle className="flex items-center gap-2">
-              <Bot className="h-4 w-4 text-primary" /> Tayari AI
+              <Bot className="h-4 w-4 text-primary" /> Jobscout AI
             </SheetTitle>
             <SheetDescription>
               Your personalised career co-pilot for the work you are doing now.
@@ -119,7 +119,7 @@ export function AskTayariButton({ placement = "floating" }: AskTayariButtonProps
             TA can prepare, organise, and route work using your saved profile. You review sensitive answers and application materials. A portal submission is only shown as verified when a receipt is recorded.
           </div>
 
-          <div className="mt-5 space-y-2" aria-label="Suggested Tayari actions">
+          <div className="mt-5 space-y-2" aria-label="Suggested Jobscout actions">
             {actions.map((action) => {
               const Icon = action.icon;
               return (

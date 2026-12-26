@@ -1,4 +1,4 @@
-"""Tayari Computer domain contracts and action-policy primitives.
+"""Jobscout Computer domain contracts and action-policy primitives.
 
 This module intentionally contains no browser or sandbox side effects. It is the
 shared validation boundary for local-browser bridge and isolated-computer runs.

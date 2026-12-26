@@ -1,6 +1,6 @@
 """Browser automation agent powered by browser-use + Playwright + Multi-Provider LLMs.
 
-This module provides system-level browser automation execution for Tayari AI Engine.
+This module provides system-level browser automation execution for Jobscout AI Engine.
 """
 
 from __future__ import annotations

@@ -8,7 +8,7 @@ const TEST_EMAIL = `e2e-suite-${Date.now()}@tayari.app`;
 const TEST_PASS = 'TayariSuperSecretPassword2026!'; // Minimum 12 characters per repository policy
 const E2E_CLIENT_HEADERS = { 'X-Tayari-Test-Client': `features-${Date.now()}` };
 
-test.describe.serial('Tayari Skill Boost — End-to-End API & UI Verification Suite', () => {
+test.describe.serial('Jobscout — End-to-End API & UI Verification Suite', () => {
 
   let userToken: string = '';
 
@@ -249,7 +249,7 @@ test('3. Candidate Answer Bank Match (API)', async ({ request }) => {
   test('10a. UI Navigation — Landing Page & App Shell', async ({ page }) => {
     await page.goto(FRONTEND_URL);
     await page.waitForLoadState('networkidle');
-    await expect(page).toHaveTitle(/Tayari/i);
+    await expect(page).toHaveTitle(/Jobscout/i);
     await expect(page.locator('body')).not.toBeEmpty();
   });
 

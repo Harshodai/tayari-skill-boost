@@ -1,4 +1,4 @@
-"""Semantic Ontology Guardrails for Tayari AI Engine.
+"""Semantic Ontology Guardrails for Jobscout AI Engine.
 
 Inspired by Vimal Dwarampudi's Architecture (Ontologies + Knowledge Graphs):
 - Enforces strict domain rules on candidate claims.

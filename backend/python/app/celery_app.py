@@ -1,4 +1,4 @@
-"""Celery application and worker lifecycle telemetry for Tayari."""
+"""Celery application and worker lifecycle telemetry for Jobscout."""
 from __future__ import annotations
 
 import json

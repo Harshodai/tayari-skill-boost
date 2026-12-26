@@ -28,7 +28,7 @@ export function ActivityDrawer() {
             <Activity className="w-4 h-4 text-primary" /> Activity
           </SheetTitle>
           <SheetDescription>
-            Live view of what Tayari is running for you.
+            Live view of what Jobscout is running for you.
           </SheetDescription>
         </SheetHeader>
 

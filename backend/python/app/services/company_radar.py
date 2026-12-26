@@ -1,4 +1,4 @@
-"""Company Radar 15-Minute Job Sentinel — Tayari AI Engine.
+"""Company Radar 15-Minute Job Sentinel — Jobscout AI Engine.
 
 Monitors target company career boards on Greenhouse, Lever, and Ashby ATS endpoints.
 Emits real-time alerts when new jobs matching target titles are posted (4X callback window).

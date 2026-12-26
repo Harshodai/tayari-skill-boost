@@ -4153,3 +4153,13 @@ source of truth for both paths.
 **Fix applied.** Fall back to the public URL and anon key unless `VITE_USE_SELF_HOSTED=true`. Not yet built or published, so not yet proven.
 
 **Reusable lesson.** A console warning is not a guard. Open the published URL after every publish.
+
+## 2026-12-26 — Product renamed to Jobscout (visible names only)
+
+**What was done.** Replaced the visible product name in the web app, extension, desktop titles, hosted functions, server strings, tests and README. Updated the brand test.
+
+**Deliberately unchanged.** Identifiers, environment variables, storage keys, database names, domains, published URL, repository slug, bundle ids, package names, logo images, docs and applied migrations. Renaming these breaks stored sessions, deploys or the Lovable GitHub sync.
+
+**Not verified.** No build or test run.
+
+**Reusable lesson.** A brand rename and an identifier rename are two different changes. Ship the first alone.

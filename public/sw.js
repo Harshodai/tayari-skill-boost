@@ -78,12 +78,12 @@ self.addEventListener('fetch', (event) => {
 
 // Handle Push Notifications
 self.addEventListener('push', (event) => {
-  let data = { title: 'Tayari Update', body: 'New notification received!' };
+  let data = { title: 'Jobscout Update', body: 'New notification received!' };
   if (event.data) {
     try {
       data = event.data.json();
     } catch (e) {
-      data = { title: 'Tayari Update', body: event.data.text() };
+      data = { title: 'Jobscout Update', body: event.data.text() };
     }
   }
 
@@ -95,12 +95,12 @@ self.addEventListener('push', (event) => {
       url: data.url || '/'
     },
     actions: [
-      { action: 'open', title: 'Open Tayari' }
+      { action: 'open', title: 'Open Jobscout' }
     ]
   };
 
   event.waitUntil(
-    self.registration.showNotification(data.title || 'Tayari', options)
+    self.registration.showNotification(data.title || 'Jobscout', options)
   );
 });
 

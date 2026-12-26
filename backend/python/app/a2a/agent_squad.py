@@ -1,4 +1,4 @@
-"""Candidate-safe multi-agent orchestration for Job Tayari.
+"""Candidate-safe multi-agent orchestration for Jobscout.
 
 This squad deliberately performs only the work implemented by the specialist
 agents it calls. It never pretends that a job was found, a browser was opened,
@@ -33,7 +33,7 @@ class AgentSquadOrchestrator:
     what the system actually did.
     """
 
-    def __init__(self, squad_name: str = "JobTayari Review Squad", audit_trail: AgentAuditTrail | None = None):
+    def __init__(self, squad_name: str = "Jobscout Review Squad", audit_trail: AgentAuditTrail | None = None):
         self.squad_name = squad_name
         audit_key = os.getenv("AGENT_AUDIT_HMAC_KEY")
         self.audit_trail = audit_trail or AgentAuditTrail(audit_key or "jobtayari-dev-audit-key")

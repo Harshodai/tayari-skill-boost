@@ -39,7 +39,7 @@ export const LandingPage = () => {
         <div className="flex items-center gap-3">
           <div className="rounded-lg bg-primary p-2 font-bold text-primary-foreground">T</div>
           <span className="font-display text-gradient text-xl font-bold tracking-tight">
-            Job Tayari
+            Jobscout
           </span>
         </div>
         <div className="flex items-center gap-4 text-sm font-medium">
@@ -59,7 +59,7 @@ export const LandingPage = () => {
             Make every engineering application <span className="text-gradient">more intentional.</span>
           </h1>
           <p className="text-balance mx-auto max-w-2xl text-lg leading-relaxed text-muted-foreground md:text-xl">
-            Tailor your resume to a real role, organize your job search, and review every application artifact before you act. Job Tayari helps you stay in control of your next move.
+            Tailor your resume to a real role, organize your job search, and review every application artifact before you act. Jobscout helps you stay in control of your next move.
           </p>
           <div className="flex flex-wrap justify-center gap-4 pt-4">
             <Link to="/onboarding"><Button size="lg" className="px-8 font-semibold shadow-md active:scale-[0.98]">Build my job-change plan <ArrowRight className="ml-2 h-5 w-5" /></Button></Link>
@@ -67,11 +67,11 @@ export const LandingPage = () => {
             <Link to="/resume"><Button size="lg" variant="outline" className="px-8 font-semibold active:scale-[0.98]">Try the resume optimizer</Button></Link>
           </div>
           <button onClick={() => setShowCapabilityNote((value) => !value)} className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" aria-expanded={showCapabilityNote}>
-            What can Job Tayari do today?
+            What can Jobscout do today?
           </button>
           {showCapabilityNote && (
             <p className="mx-auto max-w-2xl rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm leading-relaxed text-foreground text-balance">
-              Resume tailoring, career planning, job tracking, article URL import, and interview-email organization are available where connected. Application-browser automation is currently a clearly labelled preview; Job Tayari does not claim to submit an application until it has a verified external receipt.
+              Resume tailoring, career planning, job tracking, article URL import, and interview-email organization are available where connected. Application-browser automation is currently a clearly labelled preview; Jobscout does not claim to submit an application until it has a verified external receipt.
             </p>
           )}
         </section>

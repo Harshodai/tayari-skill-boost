@@ -337,7 +337,7 @@ export default function Omnisave() {
 
 
   const handleSyncSettingsChange = async (next: { enabled: boolean; platforms: string[]; interval_minutes: number }) => {
-    if (next.enabled && !extensionStatus.installed) throw new Error("Connect the Job Tayari browser companion before enabling automatic capture.");
+    if (next.enabled && !extensionStatus.installed) throw new Error("Connect the Jobscout browser companion before enabling automatic capture.");
     // Actor first: never persist server-side settings the companion refused,
     // so the two sides cannot silently diverge.
     if (extensionStatus.installed) {
@@ -350,7 +350,7 @@ export default function Omnisave() {
   };
 
   const handleFullHistoryChange = async (enabled: boolean) => {
-    if (!extensionStatus.installed) throw new Error("Connect the Job Tayari browser companion before enabling full-history capture.");
+    if (!extensionStatus.installed) throw new Error("Connect the Jobscout browser companion before enabling full-history capture.");
     const current = await getOmniSavePreferences();
     const extensionResult = await setOmniSavePreferences({
       ...(current || {}),

@@ -170,7 +170,7 @@ async def _safe_save_receipt(receipt: dict) -> bool:
         return False
 
 LETTER_SYSTEM = (
-    "You are Tayari's cover letter writer. You write concise, specific, "
+    "You are Jobscout's cover letter writer. You write concise, specific, "
     "non-generic cover letters (180-260 words) that connect the candidate's real "
     "achievements to the job. No placeholders like [Company] - use actual names. "
     "Respond with the letter text only."

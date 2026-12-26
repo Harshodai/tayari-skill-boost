@@ -153,7 +153,7 @@ export default function KnowledgeHub() {
                   Save a Resource
                 </CardTitle>
                 <CardDescription>
-                  Enter a link and Tayari AI will analyze, categorize, and tag it instantly.
+                  Enter a link and Jobscout AI will analyze, categorize, and tag it instantly.
                 </CardDescription>
               </CardHeader>
               <CardContent>

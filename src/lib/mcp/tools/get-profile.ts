@@ -11,7 +11,7 @@ function sb(ctx: ToolContext) {
 export default defineTool({
   name: "get_profile",
   title: "Get profile",
-  description: "Get the signed-in user's Tayari profile (name, headline, preferences).",
+  description: "Get the signed-in user's Jobscout profile (name, headline, preferences).",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async (_input, ctx) => {

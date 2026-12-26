@@ -72,7 +72,7 @@ export function ReceiptShowcase() {
             Keep the context that makes your next move clearer.
           </h2>
           <p className="text-muted-foreground text-base sm:text-lg">
-            When a supported workflow completes, Job Tayari retains an immutable cryptographic record alongside the exact resume variant and form answers used.
+            When a supported workflow completes, Jobscout retains an immutable cryptographic record alongside the exact resume variant and form answers used.
           </p>
         </div>
 
@@ -204,7 +204,7 @@ export function ReceiptShowcase() {
 
           {/* Caption */}
           <p className="text-center text-sm text-muted-foreground mt-5 leading-relaxed">
-            When a supported workflow receives an external confirmation, Job Tayari can retain a receipt alongside the role and materials. That context helps you retrace the work, not just count another submission. Fields, screenshots, and retention depend on the workflow and deployment; this card is illustrative, not a live receipt.
+            When a supported workflow receives an external confirmation, Jobscout can retain a receipt alongside the role and materials. That context helps you retrace the work, not just count another submission. Fields, screenshots, and retention depend on the workflow and deployment; this card is illustrative, not a live receipt.
           </p>
 
           {/* Differentiators */}

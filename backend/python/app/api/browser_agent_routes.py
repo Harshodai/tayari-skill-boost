@@ -1,5 +1,5 @@
 """
-Browser automation routes for the Tayari AI Engine.
+Browser automation routes for the Jobscout AI Engine.
 """
 import asyncio
 import json as _json

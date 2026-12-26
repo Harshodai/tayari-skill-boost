@@ -1,6 +1,6 @@
 param([Parameter(Mandatory=$true)][string]$ExtensionId)
 $Root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
-$Dest = Join-Path $env:LOCALAPPDATA 'JobTayari'
+$Dest = Join-Path $env:LOCALAPPDATA 'Jobscout'
 New-Item -ItemType Directory -Force -Path $Dest | Out-Null
 $Exe = Join-Path $Dest 'com.jobtayari.browser.exe'
 Copy-Item (Join-Path $Root 'bin\win-x64\com.jobtayari.browser.exe') $Exe -Force

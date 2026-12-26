@@ -59,7 +59,7 @@ export function HeroSection() {
 
           <Reveal delay={0.12}>
             <p className="mx-auto mt-7 max-w-2xl text-balance text-lg font-medium leading-8 text-muted-foreground sm:text-xl">
-              Prepared applications, ATS-honest resumes, and a receipt for every action. You keep the judgment — Job Tayari removes the busywork.
+              Prepared applications, ATS-honest resumes, and a receipt for every action. You keep the judgment — Jobscout removes the busywork.
             </p>
           </Reveal>
 

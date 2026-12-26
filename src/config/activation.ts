@@ -1,5 +1,5 @@
 /**
- * Tayari Platform Activation Metric Definition (Mission M11)
+ * Jobscout Platform Activation Metric Definition (Mission M11)
  *
  * DEFINITION:
  * activated = (first_score_seen AND first_tailor) completed within first user session (<= 180 seconds / 3 min to value).

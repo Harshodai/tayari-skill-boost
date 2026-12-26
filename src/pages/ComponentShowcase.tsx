@@ -1,5 +1,5 @@
 /**
- * ComponentShowcase — Interactive demo of all Tayari UI components
+ * ComponentShowcase — Interactive demo of all Jobscout UI components
  *
  * Route: /components (gate with feature flag or admin-only in prod)
  *
@@ -173,7 +173,7 @@ function ShowcaseContent() {
 
         {/* Hero header */}
         <PageHeader
-          title="Tayari UI System"
+          title="Jobscout UI System"
           description="Production-grade, accessible, reusable components — built for scale."
           breadcrumbs={[{ label: "Home", href: "/" }, { label: "Components" }]}
           badge={
@@ -475,7 +475,7 @@ function ShowcaseContent() {
         {/* Footer */}
         <footer className="border-t border-border/50 pt-8 text-center">
           <p className="text-xs text-muted-foreground">
-            Tayari UI System · Production-grade · Accessible · Dark-mode first
+            Jobscout UI System · Production-grade · Accessible · Dark-mode first
           </p>
         </footer>
       </div>

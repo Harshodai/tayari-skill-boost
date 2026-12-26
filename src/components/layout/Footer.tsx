@@ -146,7 +146,7 @@ export function Footer() {
           {/* Bottom Bar */}
           <div className="mt-12 pt-8 border-t border-border/50 flex flex-col md:flex-row items-center justify-between gap-4">
             <p className="text-muted-foreground text-xs">
-              © {new Date().getFullYear()} Job Tayari. All rights reserved.
+              © {new Date().getFullYear()} Jobscout. All rights reserved.
             </p>
             <p className="text-muted-foreground text-xs font-mono">
               Candidate-in-the-loop career platform

@@ -1,4 +1,4 @@
-"""LLM provider abstraction layer — Tayari version.
+"""LLM provider abstraction layer — Jobscout version.
 
 Design: SOLID-principled provider hierarchy.
   - Interface (LLMProvider): Single Responsibility — one method, complete().
@@ -250,7 +250,7 @@ class OpenRouterProvider(LLMProvider):
             "Content-Type": "application/json",
             "Authorization": f"Bearer {self._key}",
             "HTTP-Referer": "https://tayari.app",
-            "X-Title": "Tayari AI",
+            "X-Title": "Jobscout AI",
         }
         payload = {
             "model": self._model,

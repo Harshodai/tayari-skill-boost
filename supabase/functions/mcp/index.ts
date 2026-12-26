@@ -17,7 +17,7 @@ function sb(ctx) {
 var get_profile_default = defineTool({
   name: "get_profile",
   title: "Get profile",
-  description: "Get the signed-in user's Tayari profile (name, headline, preferences).",
+  description: "Get the signed-in user's Jobscout profile (name, headline, preferences).",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async (_input, ctx) => {
@@ -625,9 +625,9 @@ if (!projectRef) {
 }
 var mcp_default = defineMcp({
   name: "tayari-mcp",
-  title: "Tayari",
+  title: "Jobscout",
   version: "0.2.0",
-  instructions: "Tayari is an AI job-prep and application-automation platform. Tools cover the full funnel: profile, saved jobs, pipeline management, resume optimization, ATS scoring, cover letter generation, interview prep, skill gap analysis, salary benchmarks, company intelligence, and outcome reporting.",
+  instructions: "Jobscout is an AI job-prep and application-automation platform. Tools cover the full funnel: profile, saved jobs, pipeline management, resume optimization, ATS scoring, cover letter generation, interview prep, skill gap analysis, salary benchmarks, company intelligence, and outcome reporting.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"

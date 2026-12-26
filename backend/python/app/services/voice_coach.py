@@ -1,4 +1,4 @@
-"""WebSockets Real-Time Voice Interview Coach — Tayari AI Engine.
+"""WebSockets Real-Time Voice Interview Coach — Jobscout AI Engine.
 
 Evaluates candidate spoken responses for:
 - Words Per Minute (WPM) speed pacing

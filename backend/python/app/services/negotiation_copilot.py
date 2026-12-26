@@ -1,4 +1,4 @@
-"""Salary & Counter-Offer Negotiation Copilot — Tayari AI Engine.
+"""Salary & Counter-Offer Negotiation Copilot — Jobscout AI Engine.
 
 Uses H1B compensation benchmark data and negotiation frameworks (5R) to generate:
 - Target compensation benchmarks by role, level, and metro area

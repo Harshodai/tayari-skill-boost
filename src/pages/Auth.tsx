@@ -207,7 +207,7 @@ const Auth = () => {
         title: isLogin ? "Welcome back!" : "Account created!",
         description: isLogin
           ? "You've successfully signed in."
-          : "Welcome to Job Tayari. Let's get started!",
+          : "Welcome to Jobscout. Let's get started!",
       });
       if (!isLogin) {
         // Auto-login after successful registration

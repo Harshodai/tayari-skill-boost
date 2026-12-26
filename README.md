@@ -1,10 +1,10 @@
-# Tayari Skill Boost
+# Jobscout
 
-**Reviewable job-application workspace.** Tayari turns a resume and target role into evidence-backed, candidate-approved application materials, with a visible record of what was generated, reviewed, and verified.
+**Reviewable job-application workspace.** Jobscout turns a resume and target role into evidence-backed, candidate-approved application materials, with a visible record of what was generated, reviewed, and verified.
 
 > **Current release focus:** resume tailoring, opportunity triage, cover-letter drafting, and candidate-controlled review. Secondary automation, desktop, extension, and coaching surfaces remain internal evaluation capabilities until their live evidence gates are closed.
 
-Tayari Skill Boost is an event-driven career operations platform. Microservices architecture: resume processing, async job-scraping pipelines, ATS parsing, LLM-powered optimization, and a social outcome-sharing graph.
+Jobscout is an event-driven career operations platform. Microservices architecture: resume processing, async job-scraping pipelines, ATS parsing, LLM-powered optimization, and a social outcome-sharing graph.
 
 ## Key differentiators
 

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 const FRONTEND_URL = 'http://127.0.0.1:8083';
 
-test.describe.serial('Tayari Skill Boost — Deep UI End-to-End Visual & Interaction Audit', () => {
+test.describe.serial('Jobscout — Deep UI End-to-End Visual & Interaction Audit', () => {
 
   const testEmail = `ui-audit-${Date.now()}@tayari.app`;
   const testPassword = 'TayariSuperSecretPassword2026!';

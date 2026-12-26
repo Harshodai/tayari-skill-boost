@@ -1,5 +1,5 @@
 """
-Tayari One-Shot Pipeline Orchestrator — Executes the complete 6-stage job application pipeline in a single pass.
+Jobscout One-Shot Pipeline Orchestrator — Executes the complete 6-stage job application pipeline in a single pass.
 """
 
 from __future__ import annotations

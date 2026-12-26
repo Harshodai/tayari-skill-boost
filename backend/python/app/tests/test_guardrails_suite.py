@@ -1,4 +1,4 @@
-"""Comprehensive unit test suite for Tayari guardrails package.
+"""Comprehensive unit test suite for Jobscout guardrails package.
 
 Covers:
 - PipelineGate (gate.py)

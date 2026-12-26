@@ -7,15 +7,15 @@ import {
 
 export const faqs = [
   {
-    question: "What is Job Tayari?",
-    answer: "Job Tayari is an AI-assisted career preparation platform for software engineers. It helps you organize resumes, interview practice, job matching, and application review; it does not guarantee a particular interview or hiring outcome.",
+    question: "What is Jobscout?",
+    answer: "Jobscout is an AI-assisted career preparation platform for software engineers. It helps you organize resumes, interview practice, job matching, and application review; it does not guarantee a particular interview or hiring outcome.",
   },
   {
     question: "How does the Resume Optimizer work?",
     answer: "Our AI analyzes your resume against job descriptions to calculate a match score. It provides section-by-section feedback on skills, experience, and formatting, with actionable suggestions to improve your resume's effectiveness.",
   },
   {
-    question: "Is Job Tayari free to use?",
+    question: "Is Jobscout free to use?",
     answer: "Available plans are shown on the pricing page. Free tools have rate and feature limits, and paid features may depend on the deployment and configured provider. We do not describe a feature as unlimited unless the active plan and backend enforce that limit.",
   },
   {

@@ -1,4 +1,4 @@
-"""Application Conversion Funnel Analytics Engine — Tayari AI Engine.
+"""Application Conversion Funnel Analytics Engine — Jobscout AI Engine.
 
 Calculates application funnel conversion metrics:
 - Applications Sent -> Responses -> Interviews -> Offers

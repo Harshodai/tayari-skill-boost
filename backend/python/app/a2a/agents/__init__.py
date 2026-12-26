@@ -1,5 +1,5 @@
 """
-A2A Agent Package — initializes and registers all specialized Tayari agents.
+A2A Agent Package — initializes and registers all specialized Jobscout agents.
 """
 from app.a2a.agents.ats_agent import register_ats_agent
 from app.a2a.agents.optimizer_agent import register_optimizer_agent

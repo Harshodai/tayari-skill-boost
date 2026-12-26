@@ -1,4 +1,4 @@
-"""Comprehensive pytest suite for Tayari Computer & Browser Operator Runtime.
+"""Comprehensive pytest suite for Jobscout Computer & Browser Operator Runtime.
 
 Tests:
 1. Accessibility tree parsing and node ref generation (roles, labels, disambiguation, stale refs).

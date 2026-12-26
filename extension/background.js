@@ -16,7 +16,7 @@ function detectInjectionIndicators(value) {
 }
 function notifyPlanReady(task) {
   const id = task && task.id ? task.id : Date.now();
-  chrome.notifications.create(`tayari-plan-${id}`, { type: 'basic', iconUrl: 'icons/icon128.png', title: 'Job Tayari plan ready', message: 'Review the proposed steps in the side panel before execution.' }).catch(() => {});
+  chrome.notifications.create(`tayari-plan-${id}`, { type: 'basic', iconUrl: 'icons/icon128.png', title: 'Jobscout plan ready', message: 'Review the proposed steps in the side panel before execution.' }).catch(() => {});
 }
 const RESEARCH_ALLOWED_HOSTS = new Set(['linkedin.com', 'indeed.com', 'greenhouse.io', 'workday.com', 'lever.co', 'ashbyhq.com', 'tayari.app', 'medium.com', 'substack.com']);
 function isResearchOriginAllowed(url) {
@@ -51,7 +51,7 @@ async function getComputerBridge() {
 
 async function connectComputerBridge() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.id || !tab.url) throw new Error('Open the browser tab you want Tayari to use first.');
+  if (!tab?.id || !tab.url) throw new Error('Open the browser tab you want Jobscout to use first.');
   let parsed;
   try { parsed = new URL(tab.url); } catch { throw new Error('The selected tab has no valid URL.'); }
   if (parsed.protocol !== 'https:') throw new Error('Only HTTPS browser tabs can be connected.');
@@ -67,13 +67,13 @@ async function connectComputerBridge() {
       selected_tab_id: String(tab.id),
     }),
   });
-  if (!response.ok) throw new Error('Tayari could not create a browser bridge grant.');
+  if (!response.ok) throw new Error('Jobscout could not create a browser bridge grant.');
   const result = await response.json();
   const attachResponse = await TayariSession.fetchJson(config, `v1/computer/runs/${encodeURIComponent(result.run_id)}/bridge/attach`, {
     method: 'POST',
     body: JSON.stringify({ grant: result.grant, signature: result.signature }),
   });
-  if (!attachResponse.ok) throw new Error('Tayari rejected the local browser bridge grant.');
+  if (!attachResponse.ok) throw new Error('Jobscout rejected the local browser bridge grant.');
   const bridge = { run_id: result.run_id, origin: parsed.origin, tab_id: tab.id, window_id: tab.windowId, grant: result.grant, signature: result.signature, expires_at: result.expires_at, connected_at: new Date().toISOString() };
   await chrome.storage.session.set({ [COMPUTER_BRIDGE_KEY]: bridge });
   return { success: true, run_id: bridge.run_id, origin: bridge.origin, expires_at: bridge.expires_at };
@@ -104,7 +104,7 @@ async function observeComputerBridge() {
     method: 'POST',
     body: JSON.stringify({ grant: bridge.grant, signature: bridge.signature, observation_id: crypto.randomUUID(), document_generation: 0, origin: bridge.origin, url: bounded.url, content_sha256: contentSha256 }),
   });
-  if (!recordResponse.ok) throw new Error('Tayari could not durably record the browser observation.');
+  if (!recordResponse.ok) throw new Error('Jobscout could not durably record the browser observation.');
   return { success: true, run_id: bridge.run_id, origin: bridge.origin, context: bounded };
 }
 
@@ -113,7 +113,7 @@ async function revokeComputerBridge() {
   if (!bridge) return { success: true, connected: false };
   const config = await getConfig();
   const response = await TayariSession.fetchJson(config, `v1/computer/runs/${encodeURIComponent(bridge.run_id)}/revoke`, { method: 'POST', body: '{}' });
-  if (!response.ok) throw new Error('Tayari could not revoke the browser bridge.');
+  if (!response.ok) throw new Error('Jobscout could not revoke the browser bridge.');
   await chrome.storage.session.remove(COMPUTER_BRIDGE_KEY);
   return { success: true, connected: false, run_id: bridge.run_id };
 }
@@ -186,7 +186,7 @@ async function createAgentTask(request) {
   const tabs = request.includeTabs === true ? await getOpenTabContexts() : [];
   const plan = makePlan(prompt, mode, page, tabs);
   const config = await getConfig();
-  if (!config.session?.access_token) throw new Error('Sign in to create a durable Job Tayari task.');
+  if (!config.session?.access_token) throw new Error('Sign in to create a durable Jobscout task.');
   const payload = { title: boundedText(request.title || `${mode[0].toUpperCase()}${mode.slice(1)}: ${prompt}`, 240), objective: JSON.stringify({ prompt, mode, page: page ? { url: page.url, title: page.title, selection: boundedText(page.selection, 4000) } : null, tabs: tabs.map((item) => ({ url: item.tab.url, title: item.tab.title })), plan }) };
   const response = await TayariSession.fetchJson(config, 'v1/tasks', { method: 'POST', body: JSON.stringify(payload) });
   if (!response.ok) throw new Error('Could not create the durable task.');
@@ -211,7 +211,7 @@ async function listResearchNotes() {
   const result = await chrome.storage.local.get(RESEARCH_NOTES_KEY);
   return Array.isArray(result[RESEARCH_NOTES_KEY]) ? result[RESEARCH_NOTES_KEY] : [];
 }
-// Tayari Browser Extension — Background Service Worker (v3.2.0)
+// Jobscout Browser Extension — Background Service Worker (v3.2.0)
 
 importScripts('auth/pkce.js', 'auth/session.js', 'auth/oauth.js', 'nativeBridge.js', 'messagePolicy.js');
 // Agentic Browser Automation MVP: Profile caching, autofill support, application tracking
@@ -303,7 +303,7 @@ async function getAuthConfig() {
   const current = await getConfig();
   if (current.supabaseUrl && current.supabaseKey) return current;
   const response = await fetch(`${current.apiUrl}/v1/auth/extension/config`);
-  if (!response.ok) throw new Error('Job Tayari authentication configuration is unavailable.');
+  if (!response.ok) throw new Error('Jobscout authentication configuration is unavailable.');
   const remote = await response.json();
   const next = { ...current, supabaseUrl: remote.supabase_url, supabaseKey: remote.supabase_publishable_key, apiUrl: remote.api_url || current.apiUrl };
   await saveConfig(next);
@@ -352,7 +352,7 @@ async function getProfileData() {
     // to know the fresh fetch failed and this might be outdated before
     // autofilling it into a real job application. Surface it via the module
     // flag below so the get_profile_data response can flag staleness.
-    console.error('Tayari: Failed to fetch profile', e);
+    console.error('Jobscout: Failed to fetch profile', e);
     lastProfileFetchFailed = true;
     return cachedData || null; // Return stale cache as fallback
   }
@@ -727,7 +727,7 @@ async function handleSaveJob(job) {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return { success: true };
   } catch (err) {
-    console.error('Tayari: save job failed', err);
+    console.error('Jobscout: save job failed', err);
     return { success: false, error: err.message };
   }
 }
@@ -753,7 +753,7 @@ async function handleQuickATS(jd) {
     const data = await res.json();
     return { success: true, result: data };
   } catch (err) {
-    console.error('Tayari: quick-ats failed', err);
+    console.error('Jobscout: quick-ats failed', err);
     return { success: false, error: err.message };
   }
 }
@@ -793,7 +793,7 @@ async function handleTrackApplication(data) {
     const result = await res.json();
     return { success: true, application_id: result.application_id };
   } catch (err) {
-    console.error('Tayari: track application failed', err);
+    console.error('Jobscout: track application failed', err);
     return { success: false, error: err.message };
   }
 }
@@ -828,7 +828,7 @@ async function handleQueueForReview(data) {
     const result = await res.json();
     return { success: true, application_id: result.application_id };
   } catch (err) {
-    console.error('Tayari: queue for review failed', err);
+    console.error('Jobscout: queue for review failed', err);
     return { success: false, error: err.message };
   }
 }
@@ -883,7 +883,7 @@ async function authorizeComputerBridgeAction(tabId) {
     method: 'POST',
     body: JSON.stringify({ grant: bridge.grant, signature: bridge.signature, action, human_confirmed: true }),
   });
-  if (!response.ok) return { success: false, error: 'Tayari rejected the reviewed browser action.' };
+  if (!response.ok) return { success: false, error: 'Jobscout rejected the reviewed browser action.' };
   const authorization = await response.json();
   if (authorization.success !== true || authorization.status !== 'authorized_for_local_execution') return { success: false, ...authorization };
 
@@ -1144,11 +1144,11 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 });
 
 // ============================================================
-// EXTERNAL MESSAGE HANDLING (from Tayari web app)
+// EXTERNAL MESSAGE HANDLING (from Jobscout web app)
 // ============================================================
 
 // ============================================================
-// EXTERNAL MESSAGE HANDLING (from Tayari web app)
+// EXTERNAL MESSAGE HANDLING (from Jobscout web app)
 // ============================================================
 chrome.runtime.onMessageExternal.addListener((request, sender, sendResponse) => {
   if (!isTrustedAppSender(sender)) {
@@ -1223,12 +1223,12 @@ chrome.runtime.onMessageExternal.addListener((request, sender, sendResponse) => 
 
 chrome.runtime.onInstalled.addListener((details) => {
   if (details.reason === 'install') {
-    console.log('Job Tayari extension installed');
+    console.log('Jobscout extension installed');
     chrome.sidePanel?.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
     // Open onboarding page
     chrome.tabs.create({ url: 'http://localhost:8083/extension-onboarding' });
   } else if (details.reason === 'update') {
-    console.log('Job Tayari extension updated from', details.previousVersion, 'to 3.0.0');
+    console.log('Jobscout extension updated from', details.previousVersion, 'to 3.0.0');
     chrome.sidePanel?.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
     // Invalidate caches on update
     invalidateProfileCache();
@@ -1258,7 +1258,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({
     id: 'tayari-save-job',
-    title: 'Save Job to Tayari',
+    title: 'Save Job to Jobscout',
     contexts: ['page', 'link'],
     documentUrlPatterns: [
       'https://www.linkedin.com/jobs/*',
@@ -1283,7 +1283,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
           chrome.notifications.create({
             type: 'basic',
             iconUrl: 'icons/icon128.png',
-            title: 'Job Saved to Tayari',
+            title: 'Job Saved to Jobscout',
             message: `${result.title} at ${result.company}`
           });
         } else {
@@ -1291,7 +1291,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
             type: 'basic',
             iconUrl: 'icons/icon128.png',
             title: 'Failed to Save Job',
-            message: saveResult.error || 'Please sign in to Tayari'
+            message: saveResult.error || 'Please sign in to Jobscout'
           });
         }
       } else {
@@ -1305,7 +1305,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     } catch (e) {
       // ponytail: the two sibling failure branches above (job not detected,
       // save rejected) both notify the user; this path used to only log to
-      // the console, so a user clicking "Save Job to Tayari" on a page with
+      // the console, so a user clicking "Save Job to Jobscout" on a page with
       // no content script injected (or any other thrown error) saw nothing
       // happen at all, with no indication the click didn't work.
       console.error('Context menu save failed', e);
@@ -1333,12 +1333,12 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
       await getProfileData(); // Refresh cache
     }
   } else if (alarm.name === OMNISAVE_ALARM) {
-    try { await collectOmniSaveSources(false); } catch (error) { console.warn('Tayari: OmniSaveAI automatic sync failed', error); }
+    try { await collectOmniSaveSources(false); } catch (error) { console.warn('Jobscout: OmniSaveAI automatic sync failed', error); }
   }
 });
 chrome.runtime.onInstalled.addListener(() => {
   chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
-  chrome.contextMenus.removeAll().then(() => chrome.contextMenus.create({ id: 'tayari-explain-selection', title: 'Ask Job Tayari about this selection', contexts: ['selection'] })).catch(() => {});
+  chrome.contextMenus.removeAll().then(() => chrome.contextMenus.create({ id: 'tayari-explain-selection', title: 'Ask Jobscout about this selection', contexts: ['selection'] })).catch(() => {});
 });
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId !== 'tayari-explain-selection' || !tab?.id || !info.selectionText) return;

@@ -2246,7 +2246,7 @@ func (s *Server) handleAgentReachDoctor(w http.ResponseWriter, r *http.Request) 
 	s.respondJSON(w, http.StatusOK, map[string]interface{}{
 		"total_channels":           15,
 		"active_channels":          15,
-		"platform_name":            "Job Tayari Candidate Intelligence Suite",
+		"platform_name":            "Jobscout Candidate Intelligence Suite",
 		"browser_cookies_detected": []string{"chrome", "edge", "firefox", "brave", "safari"},
 		"channels": []map[string]interface{}{
 			{"channel": "github", "label": "GitHub Portfolios & PRs", "active": true, "status": "ok", "backend": "gh CLI", "latency_ms": 45},

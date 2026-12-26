@@ -1,4 +1,4 @@
-"""Celery task modules for Tayari.
+"""Celery task modules for Jobscout.
 
 - :mod:`app.tasks.scraping`  - ``hermes.scrape_job_board``
 - :mod:`app.tasks.automation` - ``autopilot.run_application_agent``,

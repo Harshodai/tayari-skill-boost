@@ -63,8 +63,8 @@ func (p *genericEmailProvider) Send(ctx context.Context, message approvalNotific
 	body := map[string]any{
 		"from":            p.from,
 		"to":              message.Recipient,
-		"subject":         "JobTayari approval required",
-		"text":            fmt.Sprintf("JobTayari needs your approval: %s. Review: %s. Expires: %s", message.Summary, message.ReviewURL, message.ExpiresAt.UTC().Format(time.RFC3339)),
+		"subject":         "Jobscout approval required",
+		"text":            fmt.Sprintf("Jobscout needs your approval: %s. Review: %s. Expires: %s", message.Summary, message.ReviewURL, message.ExpiresAt.UTC().Format(time.RFC3339)),
 		"approval_id":     message.ApprovalID,
 		"idempotency_key": message.IdempotencyKey,
 	}

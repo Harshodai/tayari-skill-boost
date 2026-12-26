@@ -774,7 +774,7 @@ const InterviewBoard = () => {
                 </DialogHeader>
                 <div className="space-y-4 py-3">
                   <p className="text-xs text-muted-foreground">
-                    Paste an email from a recruiter. Tayari AI will extract the role, company, stage (e.g. Phone Screen or Interview), and summarize next steps so you can create a card instantly.
+                    Paste an email from a recruiter. Jobscout AI will extract the role, company, stage (e.g. Phone Screen or Interview), and summarize next steps so you can create a card instantly.
                   </p>
                   <Textarea
                     placeholder="Paste email headers and message content here..."

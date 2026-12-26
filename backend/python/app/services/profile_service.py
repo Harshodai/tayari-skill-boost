@@ -1,4 +1,4 @@
-"""Personalization Spine — Profile Service for Tayari AI."""
+"""Personalization Spine — Profile Service for Jobscout AI."""
 import logging
 import threading
 from typing import Dict, Any, List, Optional

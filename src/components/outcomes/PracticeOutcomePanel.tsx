@@ -62,7 +62,7 @@ export function PracticeOutcomePanel() {
     <Card data-testid="practice-outcome-panel">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg"><ShieldCheck className="h-5 w-5 text-primary" /> Preparation outcomes</CardTitle>
-        <CardDescription>Track practice progress and corrections only when you explicitly consent. Job Tayari never stores raw answers or transcripts here.</CardDescription>
+        <CardDescription>Track practice progress and corrections only when you explicitly consent. Jobscout never stores raw answers or transcripts here.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -89,7 +89,7 @@ export function PracticeOutcomePanel() {
         </div>
         <div className="space-y-2">
           <Label htmlFor="practice-correction">Correction or reflection (optional)</Label>
-          <Textarea id="practice-correction" value={correctionNote} onChange={(event) => setCorrectionNote(event.target.value)} placeholder="What should Job Tayari correct or remember about this practice result?" maxLength={1000} />
+          <Textarea id="practice-correction" value={correctionNote} onChange={(event) => setCorrectionNote(event.target.value)} placeholder="What should Jobscout correct or remember about this practice result?" maxLength={1000} />
         </div>
         <div className="flex items-start gap-3 rounded-lg border border-border/60 bg-muted/20 p-3">
           <Checkbox id="practice-consent" checked={consent} onCheckedChange={(checked) => setConsent(checked === true)} />

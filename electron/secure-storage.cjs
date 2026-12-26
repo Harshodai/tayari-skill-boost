@@ -11,7 +11,7 @@ function paths() {
 }
 function assertAvailable() {
   if (!safeStorage?.isEncryptionAvailable?.()) {
-    throw new Error('OS-backed secure storage is unavailable. Job Tayari will not persist session secrets on this device.');
+    throw new Error('OS-backed secure storage is unavailable. Jobscout will not persist session secrets on this device.');
   }
 }
 async function readJson(file, fallback) {

@@ -7,7 +7,7 @@ def test_tayari_doctor_report_platform_name_uses_job_tayari_branding():
     # index.html only) and cannot see backend payload strings — this default
     # must be kept in sync with it by hand.
     report = TayariDoctorReport(total_channels=0, active_channels=0)
-    assert report.platform_name == "Job Tayari Jobseeker Suite"
+    assert report.platform_name == "Jobscout Jobseeker Suite"
 
 
 def test_run_tayari_doctor_platform_name_uses_job_tayari_branding(monkeypatch):
@@ -18,4 +18,4 @@ def test_run_tayari_doctor_platform_name_uses_job_tayari_branding(monkeypatch):
     monkeypatch.setattr(agent_reach, "extract_browser_cookies", lambda: {})
     # ponytail: same manual-sync note as the model default above.
     report = run_tayari_doctor()
-    assert report.platform_name == "Job Tayari Jobseeker Suite"
+    assert report.platform_name == "Jobscout Jobseeker Suite"

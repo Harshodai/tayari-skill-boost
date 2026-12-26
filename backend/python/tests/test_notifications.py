@@ -63,7 +63,7 @@ def test_digest_assembly_and_no_empty_send():
     digest = build_digest_email(events)
     assert digest is not None
     assert digest["event_count"] == 2
-    assert "Tayari Digest" in digest["subject"]
+    assert "Jobscout Digest" in digest["subject"]
     assert "Senior Go Dev" in digest["body"]
 
 

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 
 vi.mock("./pages/Index", () => ({
-  default: () => <main data-testid="index-route">Job Tayari home</main>,
+  default: () => <main data-testid="index-route">Jobscout home</main>,
 }));
 
 vi.mock("@/contexts/AuthContext", () => ({
@@ -31,6 +31,6 @@ describe("App", () => {
   it("mounts its application shell without relying on live providers or network services", async () => {
     render(<App />);
 
-    expect(await screen.findByTestId("index-route")).toHaveTextContent("Job Tayari home");
+    expect(await screen.findByTestId("index-route")).toHaveTextContent("Jobscout home");
   });
 });

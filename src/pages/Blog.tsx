@@ -126,7 +126,7 @@ const Blog = () => {
         throw new Error("Newsletter service is unavailable; your email was not submitted.");
       }
       setNewsletterEmail("");
-      toast.success("You’re subscribed to JobTayari updates.");
+      toast.success("You’re subscribed to Jobscout updates.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Newsletter service is unavailable; your email was not submitted.");
     } finally {
@@ -151,8 +151,8 @@ const Blog = () => {
   return (
     <Layout>
       <Seo
-        title="Job Tayari Blog — Resume, ATS & Interview Playbooks"
-        description="Practical guides on resume optimization, ATS scoring, interview preparation, and real candidate outcome stories from Job Tayari."
+        title="Jobscout Blog — Resume, ATS & Interview Playbooks"
+        description="Practical guides on resume optimization, ATS scoring, interview preparation, and real candidate outcome stories from Jobscout."
         path="/blog"
       />
       <div className="min-h-screen bg-gradient-hero py-20">
@@ -222,7 +222,7 @@ const Blog = () => {
                       tags: featuredPost.tags || [],
                       is_featured: true,
                       is_success_story: featuredPost.is_success_story || false,
-                      author_name: featuredPost.author_name || "Job Tayari Team",
+                      author_name: featuredPost.author_name || "Jobscout Team",
                       read_time_minutes: featuredPost.read_time_minutes || 5,
                     }}
                     variant="featured"
@@ -278,7 +278,7 @@ const Blog = () => {
                           tags: post.tags || [],
                           is_featured: false,
                           is_success_story: post.is_success_story || false,
-                          author_name: post.author_name || "Job Tayari Team",
+                          author_name: post.author_name || "Jobscout Team",
                           read_time_minutes: post.read_time_minutes || 5,
                         }}
                       />

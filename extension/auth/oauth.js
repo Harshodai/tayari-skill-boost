@@ -11,7 +11,7 @@
   }
   function safeConfig(config) {
     if (!config?.supabaseUrl || !config?.supabaseKey) {
-      throw new Error('Job Tayari authentication is not configured for this extension build.');
+      throw new Error('Jobscout authentication is not configured for this extension build.');
     }
     const authOrigin = new URL(config.supabaseUrl).origin;
     const parsed = new URL(authOrigin);
@@ -58,7 +58,7 @@
         headers: { apikey: config.supabaseKey, 'Content-Type': 'application/json' },
         body: JSON.stringify({ auth_code: code, code_verifier: pending.verifier }),
       });
-      if (!tokenResponse.ok) throw new Error('Job Tayari could not exchange the authentication code.');
+      if (!tokenResponse.ok) throw new Error('Jobscout could not exchange the authentication code.');
       return await globalThis.TayariSession.write(await tokenResponse.json());
     } finally {
       await clearPending();

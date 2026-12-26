@@ -73,7 +73,7 @@ const RHYTHM_STAGES: RhythmStage[] = [
     title: "Decide in the open",
     capability: "Human Approval Gate",
     description:
-      "Keep sensitive data, final choices, and submission actions strictly in your hands. Job Tayari prepares the materials; you remain the sole decision maker.",
+      "Keep sensitive data, final choices, and submission actions strictly in your hands. Jobscout prepares the materials; you remain the sole decision maker.",
     impact: "Proceed with confidence instead of delegating to a risky black box.",
     signal: "Explicit candidate authorization",
     href: "/one-shot",
@@ -136,7 +136,7 @@ export function CareerOperatingRhythm() {
             Capabilities that change your <span className="text-primary">next decision.</span>
           </h2>
           <p className="mt-4 text-base leading-7 text-muted-foreground sm:text-lg">
-            Job Tayari connects the work that usually scatters across 40 browser tabs into one continuous, high-agency loop.
+            Jobscout connects the work that usually scatters across 40 browser tabs into one continuous, high-agency loop.
           </p>
         </div>
 

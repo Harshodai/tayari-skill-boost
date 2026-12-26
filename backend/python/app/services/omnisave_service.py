@@ -656,7 +656,7 @@ class OmnisaveService:
 
     async def extract_via_tayari_computer(self, platform: str, target_url: str) -> Optional[Dict[str, Any]]:
         """
-        Use Tayari Computer Accessibility Sandbox & Hermes browser operator
+        Use Jobscout Computer Accessibility Sandbox & Hermes browser operator
         to extract dynamic article title, author, and content without hardcoding.
         """
         try:
@@ -698,7 +698,7 @@ class OmnisaveService:
                             "summary": content_eval.get("bullets") or [f"Extracted dynamic content from {url_info['original_url']}"]
                         }
         except Exception as exc:
-            logger.warning("Tayari Computer sandbox extraction error for %s: %s", target_url, exc)
+            logger.warning("Jobscout Computer sandbox extraction error for %s: %s", target_url, exc)
         return None
 
     async def sync_agent_reach_posts(

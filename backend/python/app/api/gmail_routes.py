@@ -1,4 +1,4 @@
-"""Gmail AI service — Tayari Python layer.
+"""Gmail AI service — Jobscout Python layer.
 
 Provides LLM-based email parsing for Gmail → Kanban sync.
 The Go backend owns OAuth token storage + Gmail API calls;

@@ -69,7 +69,7 @@ function timeGreeting() {
 }
 
 /**
- * Tay — the Job Tayari companion. Frame-driven moods, memory that follows the
+ * Tay — the Jobscout companion. Frame-driven moods, memory that follows the
  * user across devices, progress-aware guidance, full keyboard/screen-reader
  * support and an interaction log feeding /companion-insights.
  */
@@ -111,7 +111,7 @@ export function TayariPet({ to = "/dashboard", className }: TayariPetProps) {
 
   const helloLine = useMemo(() => {
     const name = saved.name || "Tay";
-    if (!user) return `${timeGreeting()} — I'm ${name}. Ask me anything about Job Tayari.`;
+    if (!user) return `${timeGreeting()} — I'm ${name}. Ask me anything about Jobscout.`;
     if (saved.visits > 1) return `${timeGreeting()}, welcome back. ${nextStep.text}`;
     return `${timeGreeting()} — I'm ${name}, your guide. ${nextStep.text}`;
   }, [saved.name, saved.visits, user, nextStep.text]);
@@ -374,7 +374,7 @@ export function TayariPet({ to = "/dashboard", className }: TayariPetProps) {
       style={skinStyle}
       onMouseEnter={wake}
       role="complementary"
-      aria-label={`${petName}, Job Tayari companion`}
+      aria-label={`${petName}, Jobscout companion`}
     >
       {/* Screen-reader announcements for mood + tip changes. */}
       <span aria-live="polite" aria-atomic="true" className="sr-only">
@@ -391,7 +391,7 @@ export function TayariPet({ to = "/dashboard", className }: TayariPetProps) {
           className="w-[min(20rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-border/60 bg-card/95 shadow-xl backdrop-blur-xl animate-in fade-in slide-in-from-bottom-2"
         >
           <div className="border-b border-border/50 px-3 py-2">
-            <h2 className="text-xs font-semibold text-foreground">{petName}, your Job Tayari guide</h2>
+            <h2 className="text-xs font-semibold text-foreground">{petName}, your Jobscout guide</h2>
             <p className="text-[11px] leading-snug text-muted-foreground">
               I explain the product, answer questions and open the right screen for you.
             </p>
@@ -488,7 +488,7 @@ export function TayariPet({ to = "/dashboard", className }: TayariPetProps) {
                     onChange={(e) => setQuery(e.target.value)}
                     onFocus={wake}
                     placeholder="Ask about scores, AutoPilot, pricing…"
-                    aria-label={`Ask ${petName} about Job Tayari`}
+                    aria-label={`Ask ${petName} about Jobscout`}
                     className="min-w-0 flex-1 rounded-lg border border-border/60 bg-background px-2 py-1.5 text-xs outline-none focus:border-primary/60"
                   />
                   <button
@@ -779,7 +779,7 @@ export function TayariPet({ to = "/dashboard", className }: TayariPetProps) {
             onMouseLeave={() => setMood("idle")}
             aria-expanded={open}
             aria-haspopup="dialog"
-            aria-label={`${petName}, your Job Tayari companion. ${bubbleText} Press to open the companion panel.`}
+            aria-label={`${petName}, your Jobscout companion. ${bubbleText} Press to open the companion panel.`}
             className={cn(
               "group grid place-items-center rounded-3xl border border-border/60 bg-card/70 px-2 pb-1.5 pt-1",
               "shadow-lg backdrop-blur-md transition-all duration-200",

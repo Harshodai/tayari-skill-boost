@@ -91,7 +91,7 @@ export default function Checkout() {
   return (
     <Layout>
       <Seo
-        title="Checkout — Job Tayari submission credits"
+        title="Checkout — Jobscout submission credits"
         description="Buy a pack of submission credits. One credit is used only when a verified submission receipt is captured."
         path="/checkout"
       />

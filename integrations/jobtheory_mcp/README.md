@@ -1,6 +1,6 @@
 # JobTheory MCP Skill
 
-This directory contains the Model Context Protocol (MCP) server for Tayari. It allows local LLM agents (e.g. Cursor, Claude Desktop, local scripts) to securely search jobs, research salaries, check ATS compatibility, and manage the Kanban board directly on your behalf.
+This directory contains the Model Context Protocol (MCP) server for Jobscout. It allows local LLM agents (e.g. Cursor, Claude Desktop, local scripts) to securely search jobs, research salaries, check ATS compatibility, and manage the Kanban board directly on your behalf.
 
 ## Setup
 
@@ -10,7 +10,7 @@ This directory contains the Model Context Protocol (MCP) server for Tayari. It a
    ```
 
 2. **Retrieve Auth Token**:
-   - Log in to your Tayari frontend.
+   - Log in to your Jobscout frontend.
    - Open Developer Tools -> Application -> Local Storage.
    - Copy the value of `auth_token`.
 

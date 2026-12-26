@@ -186,7 +186,7 @@ export default function AdvisorDashboard() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-border/40 pb-6 gap-4">
           <div>
             <h1 className="text-3xl font-extrabold tracking-tight text-gradient">
-              {tenant?.name || "Tayari"} Advisor Dashboard
+              {tenant?.name || "Jobscout"} Advisor Dashboard
             </h1>
             <p className="text-muted-foreground mt-1">
               White-label Portal for domain <code className="text-primary bg-primary/10 px-2 py-0.5 rounded text-sm">{window.location.host}</code>

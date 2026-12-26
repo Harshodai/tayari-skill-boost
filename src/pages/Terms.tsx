@@ -5,8 +5,8 @@ const Terms = () => {
   return (
     <Layout>
       <Seo
-        title="Terms of Service — Job Tayari"
-        description="The terms governing your use of Job Tayari's resume, job search, and application assistance services."
+        title="Terms of Service — Jobscout"
+        description="The terms governing your use of Jobscout's resume, job search, and application assistance services."
         path="/terms"
       />
       <div className="min-h-screen bg-gradient-hero py-20">
@@ -24,7 +24,7 @@ const Terms = () => {
             <section className="glass rounded-xl p-6 border border-border">
               <h2 className="text-2xl font-semibold mb-4 text-primary">1. Acceptance of Terms</h2>
               <p className="text-muted-foreground leading-relaxed">
-                By accessing and using Job Tayari's services, you accept and agree to be bound by these Terms of Service. 
+                By accessing and using Jobscout's services, you accept and agree to be bound by these Terms of Service. 
                 If you do not agree to these terms, please do not use our services. We reserve the right to modify these 
                 terms at any time, and your continued use of our services constitutes acceptance of any changes.
               </p>
@@ -33,7 +33,7 @@ const Terms = () => {
             <section className="glass rounded-xl p-6 border border-border">
               <h2 className="text-2xl font-semibold mb-4 text-primary">2. Description of Services</h2>
               <p className="text-muted-foreground leading-relaxed mb-4">
-                Job Tayari provides AI-powered career development tools including:
+                Jobscout provides AI-powered career development tools including:
               </p>
               <ul className="list-disc list-inside text-muted-foreground space-y-2 ml-4">
                 <li>Resume optimization and ATS scoring</li>
@@ -56,7 +56,7 @@ const Terms = () => {
               <h2 className="text-2xl font-semibold mb-4 text-primary">4. User Content</h2>
               <p className="text-muted-foreground leading-relaxed">
                 You retain ownership of any content you upload to our platform, including resumes and personal information. 
-                By uploading content, you grant Job Tayari a non-exclusive license to process and analyze your content 
+                By uploading content, you grant Jobscout a non-exclusive license to process and analyze your content 
                 solely for the purpose of providing our services. We will not share your personal documents with third 
                 parties without your explicit consent.
               </p>
@@ -65,8 +65,8 @@ const Terms = () => {
             <section className="glass rounded-xl p-6 border border-border">
               <h2 className="text-2xl font-semibold mb-4 text-primary">5. Intellectual Property</h2>
               <p className="text-muted-foreground leading-relaxed">
-                All content, features, and functionality of Job Tayari's services, including but not limited to software, 
-                algorithms, designs, and trademarks, are owned by Job Tayari and are protected by international copyright, 
+                All content, features, and functionality of Jobscout's services, including but not limited to software, 
+                algorithms, designs, and trademarks, are owned by Jobscout and are protected by international copyright, 
                 trademark, and other intellectual property laws.
               </p>
             </section>
@@ -88,7 +88,7 @@ const Terms = () => {
             <section className="glass rounded-xl p-6 border border-border">
               <h2 className="text-2xl font-semibold mb-4 text-primary">7. Limitation of Liability</h2>
               <p className="text-muted-foreground leading-relaxed">
-                Job Tayari provides its services "as is" without warranties of any kind. We are not liable for any indirect, 
+                Jobscout provides its services "as is" without warranties of any kind. We are not liable for any indirect, 
                 incidental, special, consequential, or punitive damages arising from your use of our services. Our AI 
                 recommendations are suggestions and should not be considered as professional career advice.
               </p>

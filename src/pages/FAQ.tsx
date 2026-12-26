@@ -16,13 +16,13 @@ const FAQ = () => {
   return (
     <Layout>
       <Seo
-        title="Job Tayari FAQ — Resume, ATS & AutoPilot Answers"
-        description="Answers about Job Tayari's resume optimizer, ATS scoring, job matching, AutoPilot guardrails, pricing, exports, and data security."
+        title="Jobscout FAQ — Resume, ATS & AutoPilot Answers"
+        description="Answers about Jobscout's resume optimizer, ATS scoring, job matching, AutoPilot guardrails, pricing, exports, and data security."
         path="/faq"
         jsonLd={faqJsonLd}
       />
       <div className="py-8">
-        <h1 className="sr-only">Job Tayari frequently asked questions</h1>
+        <h1 className="sr-only">Jobscout frequently asked questions</h1>
         <FAQSection />
       </div>
     </Layout>

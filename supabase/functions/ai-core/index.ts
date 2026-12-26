@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeadersFor } from "../_shared/cors.ts";
 
 /**
- * ai-core — hosted AI fallback for Job Tayari.
+ * ai-core — hosted AI fallback for Jobscout.
  *
  * The Go gateway + Python engine are only present in a self-hosted deployment.
  * In the hosted app those calls fail, which used to leave every AI feature dead.

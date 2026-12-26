@@ -1,5 +1,5 @@
 """
-Native Production FastMCP Server for Tayari AI Engine.
+Native Production FastMCP Server for Jobscout AI Engine.
 Exposes typed FastMCP tools backed by Pydantic models.
 """
 import os
@@ -30,9 +30,9 @@ logger = logging.getLogger(__name__)
 try:
     from mcp.server.fastmcp import FastMCP
     mcp = FastMCP(
-        "Tayari Native Python AI Engine MCP",
+        "Jobscout Native Python AI Engine MCP",
         instructions=(
-            "Native FastMCP Server for Tayari AI Platform. "
+            "Native FastMCP Server for Jobscout AI Platform. "
             "Allows AI agents (Cursor, Claude Desktop, Ollama) to execute typed tools for job search, "
             "resume optimization, ATS scoring, truth checks, cover letter generation, interview prep, "
             "communication drafting, LinkedIn profile scoring, AI proofing detection, knowledge graph extraction, "
@@ -110,7 +110,7 @@ async def search_jobs(params: SearchJobsInput) -> Dict[str, Any]:
 
 @tool_decorator()
 async def optimize_resume(params: OptimizeResumeInput) -> Dict[str, Any]:
-    """Run Tayari's reflective optimizer loop on a resume against a job description."""
+    """Run Jobscout's reflective optimizer loop on a resume against a job description."""
     return await optimize_with_reflection(params.resume_text, params.job_description)
 
 
@@ -122,7 +122,7 @@ async def check_ats_score(params: ATSCheckInput) -> Dict[str, Any]:
 
 @tool_decorator()
 async def check_truth_guardrails(params: TruthCheckInput) -> Dict[str, Any]:
-    """Run Tayari truth-gate guardrails to detect keyword stuffing or fabricated facts."""
+    """Run Jobscout truth-gate guardrails to detect keyword stuffing or fabricated facts."""
     res = verify_resume_truthfulness(params.original_text, params.optimized_text)
     return res.model_dump()
 

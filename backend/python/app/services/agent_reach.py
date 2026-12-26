@@ -1,10 +1,10 @@
-"""Tayari Jobseeker Intelligence & Reach Engine — Job Tayari (Standalone Native Engine).
+"""Jobscout Jobseeker Intelligence & Reach Engine — Jobscout (Standalone Native Engine).
 
 Full native implementation without external directory imports:
 1. Multi-Channel Jobseeker Scraper (15 channels: GitHub, LinkedIn, Twitter, YouTube, Reddit, Facebook, Instagram, Bilibili, XiaoHongShu, Xiaoyuzhou, V2EX, Xueqiu, RSS, Exa, Web)
 2. Local Browser Cookie Extractor (Chrome, Edge, Firefox, Brave, Safari)
 3. Audio/Podcast Whisper Transcription Pipeline
-4. Tayari Jobseeker Health Doctor (Channel audit tailored for candidate portfolio & interview prep)
+4. Jobscout Jobseeker Health Doctor (Channel audit tailored for candidate portfolio & interview prep)
 5. Exa AI Semantic Web Search
 6. Candidate Knowledge Graph Ingestion
 """
@@ -69,7 +69,7 @@ class TayariDoctorReport(BaseModel):
     # ponytail: the brand gate lives in src/config/branding.test.ts (src/ +
     # index.html) and cannot see backend payload strings — keep this
     # platform_name default in sync with it manually.
-    platform_name: str = "Job Tayari Jobseeker Suite"
+    platform_name: str = "Jobscout Jobseeker Suite"
     browser_cookies_detected: List[str] = Field(default_factory=list)
     channels: List[TayariDoctorChannelStatus] = Field(default_factory=list)
 
@@ -84,7 +84,7 @@ def _strip_html(html: str) -> str:
 
 
 def detect_channel(url: str) -> str:
-    """Identify platform from URL across all 15 Tayari Jobseeker channels."""
+    """Identify platform from URL across all 15 Jobscout Jobseeker channels."""
     url_lower = url.lower()
     if "youtube.com" in url_lower or "youtu.be" in url_lower:
         return "youtube"
@@ -116,7 +116,7 @@ def detect_channel(url: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Tayari Jobseeker Health Doctor — Tailored Candidate Channel Auditing
+# Jobscout Jobseeker Health Doctor — Tailored Candidate Channel Auditing
 # ---------------------------------------------------------------------------
 
 def _probe_tool(binary_name: str) -> tuple[bool, int]:
@@ -134,7 +134,7 @@ def _probe_tool(binary_name: str) -> tuple[bool, int]:
 
 
 def run_tayari_doctor() -> TayariDoctorReport:
-    """Run real health checks across all 15 Tayari Jobseeker channels."""
+    """Run real health checks across all 15 Jobscout Jobseeker channels."""
     jobseeker_channels_def = [
         ("github", "GitHub Portfolios & PRs", "Candidate code quality, open source PRs, repo READMEs", "gh CLI / REST API", "gh", "Install: brew install gh (or apt install gh) to audit GitHub repositories"),
         ("linkedin", "LinkedIn Profiles & Jobs", "Recruiter leads, job descriptions, professional recommendations", "linkedin-scraper-mcp ▸ Jina", "mcporter", "Configure: agent-reach configure --from-browser chrome"),
@@ -190,11 +190,11 @@ def run_tayari_doctor() -> TayariDoctorReport:
         # ponytail: keep in sync with src/config/branding.test.ts — the brand
         # gate cannot see backend payload strings (same note as the model
         # default above). The Go gateway doctor payload intentionally uses
-        # "Job Tayari Candidate Intelligence Suite" (Go-owned, built inline in
+        # "Jobscout Candidate Intelligence Suite" (Go-owned, built inline in
         # backend/go/internal/api/routes_mvp.go, consumed by the frontend);
         # this Python engine is a standalone surface — keep the two in sync
         # for branding only, never merge them.
-        platform_name="Job Tayari Jobseeker Suite",
+        platform_name="Jobscout Jobseeker Suite",
         browser_cookies_detected=cookies,
         channels=status_list,
     )
@@ -379,7 +379,7 @@ async def run_exa_search(query: str) -> List[Dict[str, str]]:
 # ---------------------------------------------------------------------------
 
 async def process_agent_reach(req: AgentReachRequest) -> AgentReachResult:
-    """Process request through Tayari Jobseeker channels and Knowledge Graph engine."""
+    """Process request through Jobscout Jobseeker channels and Knowledge Graph engine."""
     channel = detect_channel(req.url)
     logger.info(f"[TayariReach] Processing {channel} URL: {req.url}")
     from app.services.agent_reach_transcribe import assert_safe_public_url

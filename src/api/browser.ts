@@ -175,7 +175,7 @@ export async function terminateComputerRun(runId: string): Promise<boolean> {
 }
 
 /**
- * WP-04 Live SSE event stream for Job Tayari Computer worker.
+ * WP-04 Live SSE event stream for Jobscout Computer worker.
  * Connects to /api/v1/computer/run and listens for real-time progress, screenshots, and pause signals.
  */
 export async function streamComputerRun(

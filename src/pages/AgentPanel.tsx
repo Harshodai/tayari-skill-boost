@@ -607,16 +607,16 @@ export default function AgentPanel() {
                   Connect the Desktop Agent
                 </CardTitle>
                 <CardDescription>
-                  Route your local desktop or CLI agent sessions directly through your Job Tayari profile.
+                  Route your local desktop or CLI agent sessions directly through your Jobscout profile.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="space-y-3">
                   <h3 className="font-semibold text-sm">How it works</h3>
                   <ol className="list-decimal pl-5 space-y-2 text-sm text-muted-foreground">
-                    <li>Download and install the native **Job Tayari Desktop Agent** or install the CLI (`npm install -g @jobtayari/desktop-agent`).</li>
+                    <li>Download and install the native **Jobscout Desktop Agent** or install the CLI (`npm install -g @jobtayari/desktop-agent`).</li>
                     <li>Synchronize settings by placing the configuration block below in your local agent settings file.</li>
-                    <li>Every time you trigger autonomous agent workflows locally, they will securely check for job matches, apply constraints, and request human-in-the-loop approvals on your Job Tayari dashboard.</li>
+                    <li>Every time you trigger autonomous agent workflows locally, they will securely check for job matches, apply constraints, and request human-in-the-loop approvals on your Jobscout dashboard.</li>
                   </ol>
                 </div>
 
@@ -707,7 +707,7 @@ export default function AgentPanel() {
             {/* Terminal Logs Box */}
             <div className="flex-1 overflow-y-auto p-4 bg-zinc-950 text-zinc-100 font-mono text-[11px] leading-relaxed border-b border-border/40 select-text">
               <div className="space-y-1.5">
-                <div className="text-zinc-500">// Tayari Agent Terminal Console v1.0.0</div>
+                <div className="text-zinc-500">// Jobscout Agent Terminal Console v1.0.0</div>
                 <div className="text-zinc-500">// Connected to AgentRouter. Run ID: {selectedTask.task_id}</div>
                 <div className="text-zinc-500">--------------------------------------------------</div>
                 

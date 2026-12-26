@@ -116,7 +116,7 @@ export const GmailConnectModal: React.FC<GmailConnectModalProps> = ({ isOpen, on
                   <Lock className="w-4 h-4 text-success" /> Review Gmail permissions
                 </div>
                 <p>
-                  Google&apos;s <code>gmail.readonly</code> scope permits the connected application to read mailbox messages. Tayari requests the scope shown on the Google consent screen; it is not a mailbox-limited permission. Connect only if you understand and accept that scope.
+                  Google&apos;s <code>gmail.readonly</code> scope permits the connected application to read mailbox messages. Jobscout requests the scope shown on the Google consent screen; it is not a mailbox-limited permission. Connect only if you understand and accept that scope.
                 </p>
                 <p>
                   This connector is beta. Message query scope, retention, disconnect, and deletion behavior depend on the deployment and must be reviewed before production use. Do not connect a mailbox you are not comfortable granting read-only access to.

@@ -57,12 +57,12 @@ const CONFIG = {
     portfolioGenerator: [true, true],
     // Browser extension availability (enabled)
     browserExtension: [true, true],
-    // JobTayari Computer is preview/staging-only until live isolation and takeover evidence exists.
+    // Jobscout Computer is preview/staging-only until live isolation and takeover evidence exists.
     computerControl: [false, true],
     // Candidate-controlled Tay Workspace: natural-language intake, plan review, and durable task control.
     // This does not enable autonomous Computer Control or final submission.
     taskWorkspace: [true, true],
-    // JobTayari Desktop task surface is preview/staging-only until persistent-worker evidence exists.
+    // Jobscout Desktop task surface is preview/staging-only until persistent-worker evidence exists.
     desktopAgent: [false, true],
     // Knowledge hub for resume knowledge graph
     knowledgeHub: [true, true],

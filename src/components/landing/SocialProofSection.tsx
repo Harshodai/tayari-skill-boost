@@ -43,7 +43,7 @@ export function SocialProofSection() {
             Build progress you can explain.
           </h2>
           <p className="mt-5 text-pretty text-lg leading-8 text-muted-foreground">
-            Job Tayari does not promise an offer. It gives your search an understandable structure, so your time, preparation, and decisions remain connected from one opportunity to the next.
+            Jobscout does not promise an offer. It gives your search an understandable structure, so your time, preparation, and decisions remain connected from one opportunity to the next.
           </p>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-muted-foreground">
             Your personal activity belongs in your signed-in workspace. This public page stays focused on how the workflow helps rather than presenting unverified customer figures.

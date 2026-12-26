@@ -82,7 +82,7 @@ async function refresh() {
   const roleInfo = roleFamilyInfo(job.title);
   $('role-intelligence').classList.toggle('hidden', !job.detected);
   $('role-family').textContent = job.detected
-    ? (roleInfo.family ? `This page belongs to the ${roleInfo.family} family. Tayari can prepare across nearby titles without treating them as identical.` : 'Tayari will preserve this exact title and use the page plus your approved profile context.')
+    ? (roleInfo.family ? `This page belongs to the ${roleInfo.family} family. Jobscout can prepare across nearby titles without treating them as identical.` : 'Jobscout will preserve this exact title and use the page plus your approved profile context.')
     : '';
   $('role-variants').innerHTML = roleInfo.variants.map((variant) => `<span class="chip">${escapeHtml(variant)}</span>`).join('');
   $('job-title').textContent = job.detected ? escapeText(job.title || 'Untitled role') : 'No supported job detected';
@@ -125,7 +125,7 @@ $('prepare-role').addEventListener('click', async () => {
   const job = current.job || {};
   const roleInfo = roleFamilyInfo(job.title);
   const variants = roleInfo.variants.slice(0, 6).join(', ');
-  const prompt = `Prepare a role-specific interview and application evidence packet for ${job.title || 'this role'} at ${job.company || 'the company'}. Use the approved page context and my Tayari profile. Search across these semantic title variants when useful: ${variants}. Identify the most important skills, evidence gaps, truthful stories to prepare, and three practice prompts. Draft only; do not send, submit, or change the page.`;
+  const prompt = `Prepare a role-specific interview and application evidence packet for ${job.title || 'this role'} at ${job.company || 'the company'}. Use the approved page context and my Jobscout profile. Search across these semantic title variants when useful: ${variants}. Identify the most important skills, evidence gaps, truthful stories to prepare, and three practice prompts. Draft only; do not send, submit, or change the page.`;
   $('agent-prompt').value = prompt;
   $('agent-mode').value = 'draft';
   await createPlanFromPrompt(prompt, 'draft');

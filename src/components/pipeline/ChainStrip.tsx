@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 // -------------------------------------------------------------------
 // K5 — horizontal 7-stage pipeline strip for the Dashboard.
 //
-// Polls GET /api/v1/chain/{userId} and renders the Tayari chain
+// Polls GET /api/v1/chain/{userId} and renders the Jobscout chain
 // (resume → optimize → jobs → cover → apply → interview → communicate)
 // as a horizontal strip. The current stage is lit; each cell links to its
 // existing page. Stages with count > 0 are "reached"; the furthest reached

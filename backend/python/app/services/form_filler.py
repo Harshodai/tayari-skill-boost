@@ -73,7 +73,7 @@ SENSITIVE_PATTERNS = [
 
 class FormFiller:
     """
-    Tayari Computer Accessibility Snapshot Sandbox Executor.
+    Jobscout Computer Accessibility Snapshot Sandbox Executor.
     Drives Playwright through BrowserOperator observations. Each interactive
     element is addressed by its current-DOM ref, never by a selector rebuilt
     from accessible display text.
@@ -257,7 +257,7 @@ class FormFiller:
             return {
                 "success": False,
                 "form_url": form_url,
-                "engine": "Tayari Computer Accessibility Sandbox",
+                "engine": "Jobscout Computer Accessibility Sandbox",
                 "redacted_profile": clean_profile,
                 "accessibility_nodes_found": len(accessibility_nodes),
                 "observation_failed": observation_error is not None,
@@ -285,7 +285,7 @@ class FormFiller:
         return {
             "success": any_real_action and observation_error is None,
             "form_url": form_url,
-            "engine": "Tayari Computer Accessibility Sandbox",
+            "engine": "Jobscout Computer Accessibility Sandbox",
             "redacted_profile": clean_profile,
             "accessibility_nodes_found": len(accessibility_nodes),
             "observation_failed": observation_error is not None,

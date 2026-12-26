@@ -70,7 +70,7 @@ async def _hermes_scrape(query: str, location: str, target_board: dict | None) -
 
 
 RANK_SYSTEM = (
-    "You are Tayari's matching engine, an expert technical recruiter. "
+    "You are Jobscout's matching engine, an expert technical recruiter. "
     "You score how well a candidate fits each job. Be honest and discriminating: "
     "scores should spread between 20 and 95. Always respond with pure JSON only."
 )

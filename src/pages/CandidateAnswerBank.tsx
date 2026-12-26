@@ -309,7 +309,7 @@ export default function CandidateAnswerBank() {
                   <Search className="w-5 h-5 text-primary" /> Interactive QA Match Tester
                 </CardTitle>
                 <CardDescription>
-                  Test how an ATS question label is parsed and answered by the Tayari Candidate Bank.
+                  Test how an ATS question label is parsed and answered by the Jobscout Candidate Bank.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">

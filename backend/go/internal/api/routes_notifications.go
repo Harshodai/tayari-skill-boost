@@ -131,7 +131,7 @@ func (s *Server) handleNotifyApproval(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	idempotencyKey := approvalID.String() + ":" + request.Channel
-	_, err = s.DB.Conn.ExecContext(r.Context(), `INSERT INTO notification_deliveries (approval_id,tenant_id,user_id,channel,provider,status,idempotency_key,attempt_count,redacted_subject) VALUES ($1,$2,$3,$4,$5,'pending',$6,1,$7) ON CONFLICT (approval_id,channel) DO UPDATE SET attempt_count=notification_deliveries.attempt_count+1, status='pending', updated_at=now()`, approvalID, tenantID, userID, request.Channel, provider.Name(), idempotencyKey, "JobTayari approval required")
+	_, err = s.DB.Conn.ExecContext(r.Context(), `INSERT INTO notification_deliveries (approval_id,tenant_id,user_id,channel,provider,status,idempotency_key,attempt_count,redacted_subject) VALUES ($1,$2,$3,$4,$5,'pending',$6,1,$7) ON CONFLICT (approval_id,channel) DO UPDATE SET attempt_count=notification_deliveries.attempt_count+1, status='pending', updated_at=now()`, approvalID, tenantID, userID, request.Channel, provider.Name(), idempotencyKey, "Jobscout approval required")
 	if err != nil {
 		s.respondError(w, http.StatusInternalServerError, "failed to create notification delivery")
 		return

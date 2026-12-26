@@ -250,7 +250,7 @@ export function Networking() {
           </div>
           <p className="flex items-start gap-2 text-sm text-muted-foreground">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
-            Drafts only. Tayari never scrapes LinkedIn and never sends a message for you — you copy,
+            Drafts only. Jobscout never scrapes LinkedIn and never sends a message for you — you copy,
             review, and send from your own account.
           </p>
         </div>

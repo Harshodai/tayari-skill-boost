@@ -1,5 +1,5 @@
 """
-Tayari AI Engine — FastAPI entry point.
+Jobscout AI Engine — FastAPI entry point.
 """
 import asyncio
 import io
@@ -153,9 +153,9 @@ async def lifespan(app: FastAPI):
 # App
 # ---------------------------------------------------------------------------
 app = FastAPI(
-    title="Tayari AI Engine",
+    title="Jobscout AI Engine",
     version="1.0.0",
-    description="Python AI Engine for the Tayari Resume Optimizer",
+    description="Python AI Engine for the Jobscout Resume Optimizer",
     lifespan=lifespan,
 )
 

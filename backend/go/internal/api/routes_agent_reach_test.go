@@ -18,7 +18,7 @@ import (
 // exact-value assertion below pins that Go value.
 //
 // // ponytail: the Python standalone engine (backend/python/app/services/
-// agent_reach.py) uses a DIFFERENT canonical value ("Job Tayari Jobseeker
+// agent_reach.py) uses a DIFFERENT canonical value ("Jobscout Jobseeker
 // Suite") because it is a separate engine surface the Go doctor route does
 // not proxy — the frontend only consumes the Go payload
 // (src/pages/AgentReachHub.tsx:66). This mapping is intentional, not drift:
@@ -40,8 +40,8 @@ func TestAgentReachDoctorPlatformName_BrandingInSync(t *testing.T) {
 		if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
 			t.Fatalf("%s: decode response: %v", path, err)
 		}
-		if got := resp["platform_name"]; got != "Job Tayari Candidate Intelligence Suite" {
-			t.Fatalf("%s: platform_name = %q, want %q", path, got, "Job Tayari Candidate Intelligence Suite")
+		if got := resp["platform_name"]; got != "Jobscout Candidate Intelligence Suite" {
+			t.Fatalf("%s: platform_name = %q, want %q", path, got, "Jobscout Candidate Intelligence Suite")
 		}
 	}
 }

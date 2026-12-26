@@ -1,14 +1,14 @@
-# Job Tayari Browser Companion v3.2.0
+# Jobscout Browser Companion v3.2.0
 
 **Agentic Browser Automation MVP** — Detect jobs, autofill applications, and track your job search directly from your browser.
 
 ## Features
 
 - **Job Detection** — Automatically detects job listings on LinkedIn, Indeed, Glassdoor, Greenhouse, Lever, Workday, Ashby, and SmartRecruiters
-- **Autofill Engine** — Fills application forms with your Tayari profile data (name, email, phone, LinkedIn, website, skills, cover letter)
+- **Autofill Engine** — Fills application forms with your Jobscout profile data (name, email, phone, LinkedIn, website, skills, cover letter)
 - **Application Tracking** — Track applications directly from the job page with one click
-- **Save Jobs** — Save jobs to your Tayari dashboard from any job listing page
-- **Resume Optimization** — Open Tayari's resume optimizer pre-filled with job details
+- **Save Jobs** — Save jobs to your Jobscout dashboard from any job listing page
+- **Resume Optimization** — Open Jobscout's resume optimizer pre-filled with job details
 - **Cover Letter Generator** — Generate cover letters from the extension popup
 - **Smart Badge** — Extension icon shows a blue dot when you're on a job page
 
@@ -28,7 +28,7 @@ Coming in Week 4-5 of the roadmap.
 
 ## Setup
 
-1. **Sign in to Tayari** — Open the extension side panel and click "Sign in securely". New users should choose "Create an account"; signup happens in the JobTayari web app, never inside the extension.
+1. **Sign in to Jobscout** — Open the extension side panel and click "Sign in securely". New users should choose "Create an account"; signup happens in the Jobscout web app, never inside the extension.
 2. **Complete your profile** — Fill in your profile at http://localhost:5173/profile so autofill has data to work with
 3. **Enable autofill** — In the extension settings, ensure "Enable Autofill" is checked
 
@@ -37,7 +37,7 @@ Coming in Week 4-5 of the roadmap.
 ### Detecting Jobs
 When you visit a job listing page (LinkedIn, Indeed, etc.), the extension automatically:
 - Detects the job title, company, location, and description
-- Shows a floating Tayari panel in the bottom-right corner
+- Shows a floating Jobscout panel in the bottom-right corner
 - Allows you to save the job, optimize your resume, or generate a cover letter
 
 ### Autofilling Applications
@@ -45,33 +45,33 @@ When you visit an application form page:
 - The floating panel switches to "Application Mode"
 - Click **Autofill Form** to automatically fill in your details
 - The extension intelligently maps form fields to your profile data
-- Click **Track Application** to record the application in your Tayari dashboard
+- Click **Track Application** to record the application in your Jobscout dashboard
 
 ### Using the Popup
 Click the extension icon in your toolbar to:
 - See currently detected job details
-- Save the job to Tayari
+- Save the job to Jobscout
 - Optimize resume for this job
 - Generate a cover letter
 - View your job search stats (saved, applied, interviews)
 - Access extension settings
 
 ### Context Menu (Right-Click)
-Right-click anywhere on a job page and select **"Save Job to Tayari"** to quickly save without opening the popup.
+Right-click anywhere on a job page and select **"Save Job to Jobscout"** to quickly save without opening the popup.
 
 ### Queue for Review
 
 When you find a job you're interested in but want to review it later:
 - Click **Queue for Review** in the floating panel or popup
-- The job will be added to your Tayari Review Queue
-- Visit `/review-queue` in the Tayari app to approve, reject, or modify before applying
+- The job will be added to your Jobscout Review Queue
+- Visit `/review-queue` in the Jobscout app to approve, reject, or modify before applying
 - This is the "Human-in-the-Loop" safety mechanism for autopilot applications
 
 ## OmniSaveAI saved-library capture
 
 OmniSaveAI can capture the user-authorized visible saved-content pages from **LinkedIn Saved Posts**, **Medium Lists/Reading List**, **Substack Saved/Home**, and **Instagram Saved Activity**. Full-history mode is opt-in, bounded by an item limit, resumable after service-worker or browser interruption, and protected by deduplication and platform-host validation. The companion never receives passwords, reads private messages or unrelated tabs, bypasses login walls, or submits/shares source content.
 
-For private libraries, open the authenticated saved page in the same browser profile, connect the companion from the JobTayari OmniSaveAI page, enable Full-history capture, and choose **Sync open saved pages**. If the companion is not connected, OmniSaveAI intentionally reports `Paused` / `Not synced` instead of claiming that the library is empty. If supported saved tabs are open but no visible source links are found, the companion reports an explicit `no_visible_sources` diagnostic rather than returning a successful empty result. The service worker can recover a missing collector on already-open supported saved pages by dynamically injecting the collector only after strict HTTPS URL validation.
+For private libraries, open the authenticated saved page in the same browser profile, connect the companion from the Jobscout OmniSaveAI page, enable Full-history capture, and choose **Sync open saved pages**. If the companion is not connected, OmniSaveAI intentionally reports `Paused` / `Not synced` instead of claiming that the library is empty. If supported saved tabs are open but no visible source links are found, the companion reports an explicit `no_visible_sources` diagnostic rather than returning a successful empty result. The service worker can recover a missing collector on already-open supported saved pages by dynamically injecting the collector only after strict HTTPS URL validation.
 
 ## Supported Platforms
 
@@ -109,12 +109,12 @@ extension/
 3. **SPA Navigation** — A MutationObserver watches for URL changes and re-runs detection on SPA navigation (LinkedIn, etc.)
 4. **Floating Panel** — A context-aware UI panel is injected into the page with relevant actions
 5. **Autofill Engine** — Maps form fields to your profile data using name/label/id matching
-6. **Background Service** — `background.js` handles API calls to the Tayari backend, caches profile data, and manages authentication
+6. **Background Service** — `background.js` handles API calls to the Jobscout backend, caches profile data, and manages authentication
 7. **Secure Authentication** — The companion uses its own secure PKCE sign-in/session flow. The web app cannot push a JWT into the extension; external token-push requests are rejected by design.
 
 ## API Endpoints Used
 
-The extension communicates with the configured JobTayari API base URL. Local development commonly uses `http://localhost:8085/api`; production deployments must use an HTTPS API URL configured through the extension options.
+The extension communicates with the configured Jobscout API base URL. Local development commonly uses `http://localhost:8085/api`; production deployments must use an HTTPS API URL configured through the extension options.
 
 - `GET /api/v1/profile` — Fetch profile data for autofill
 - `POST /api/v1/jobs/save` — Save a detected job
@@ -125,7 +125,7 @@ The extension communicates with the configured JobTayari API base URL. Local dev
 
 ## Permissions
 
-The extension requires these permissions. Host access is limited to supported job boards, saved-content pages, and JobTayari API surfaces; it does not request all-sites access.
+The extension requires these permissions. Host access is limited to supported job boards, saved-content pages, and Jobscout API surfaces; it does not request all-sites access.
 
 - `activeTab` — Access current tab for job detection and autofill
 - `storage` — Store configuration and profile cache locally
@@ -133,7 +133,7 @@ The extension requires these permissions. Host access is limited to supported jo
 - `tabs` — Detect page changes and update badge
 - `clipboardWrite` — Copy generated cover letters to clipboard
 - `notifications` — Show save/apply confirmations
-- `contextMenus` — Right-click "Save Job to Tayari" action
+- `contextMenus` — Right-click "Save Job to Jobscout" action
 
 Host permissions for job sites and apply URLs are also declared in `manifest.json`.
 
@@ -142,19 +142,19 @@ Host permissions for job sites and apply URLs are also declared in `manifest.jso
 ### Reloading the Extension
 After making changes to any extension file:
 1. Go to `chrome://extensions/`
-2. Find Tayari Job Companion
+2. Find Jobscout Job Companion
 3. Click the refresh icon (↻) or press `Ctrl+R` (Cmd+R on Mac)
 
 ### Debugging
 
 **Content Script:**
 - Open Chrome DevTools on a job page (F12)
-- Go to Sources → Content scripts → Tayari Job Companion
+- Go to Sources → Content scripts → Jobscout Job Companion
 - Set breakpoints in `content.js`
 
 **Background Script:**
 - Go to `chrome://extensions/`
-- Find Tayari Job Companion
+- Find Jobscout Job Companion
 - Click "Service worker" link
 - This opens a dedicated DevTools for the background script
 
@@ -187,7 +187,7 @@ After making changes to any extension file:
 | Autofill not working | Ensure your profile is complete at http://localhost:5173/profile |
 | Fields not filled correctly | Some custom forms may need manual entry. The extension shows which fields were filled |
 | Extension not appearing | Check that the extension is enabled in `chrome://extensions/` |
-| Token expired | Sign out and back in to Tayari web app |
+| Token expired | Sign out and back in to Jobscout web app |
 
 ## Roadmap
 
@@ -218,7 +218,7 @@ After making changes to any extension file:
 
 ### v1.0.0 (Previous)
 - Basic job detection for LinkedIn and Indeed
-- Save jobs to Tayari
+- Save jobs to Jobscout
 - Simple popup UI
 
 ## License
@@ -227,9 +227,9 @@ MIT — See LICENSE in repository root.
 
 ## Side panel and agentic workflow
 
-Job Tayari 3.0 uses Chrome's side panel as the persistent browser workspace. Click the Job Tayari toolbar icon to open it beside the current page. The panel reads the current supported job page, keeps the same signed-in session as the Job Tayari web app, and exposes reviewable actions for saving a role, running fit analysis, opening the workspace, and queueing an application for human review.
+Jobscout 3.0 uses Chrome's side panel as the persistent browser workspace. Click the Jobscout toolbar icon to open it beside the current page. The panel reads the current supported job page, keeps the same signed-in session as the Jobscout web app, and exposes reviewable actions for saving a role, running fit analysis, opening the workspace, and queueing an application for human review.
 
-Autofill is approval-gated in both the side panel and floating in-page panel. Each surface shows an explicit approval checkbox before it can fill fields, and the content script rejects autofill messages that do not carry the approval flag. Job Tayari never clicks a final Submit button automatically; the user remains responsible for reviewing answers and completing submission.
+Autofill is approval-gated in both the side panel and floating in-page panel. Each surface shows an explicit approval checkbox before it can fill fields, and the content script rejects autofill messages that do not carry the approval flag. Jobscout never clicks a final Submit button automatically; the user remains responsible for reviewing answers and completing submission.
 
 To load the unpacked extension during development, open `chrome://extensions`, enable Developer mode, choose **Load unpacked**, and select this `extension/` directory. The release workflow also packages `Job-Tayari-Chrome-Extension.zip` alongside desktop installers.
 
@@ -239,7 +239,7 @@ Version 3.2 adds a review-first agent workspace to the side panel. Users can ask
 
 The Evidence shelf stores bounded, locally redacted notes with source URLs and capture timestamps. Email addresses, phone-like values, credential-like strings, and long numeric values are redacted before local persistence. Users can clear the shelf at any time. Page text is treated as untrusted content and cannot expand the task scope or authorize a browser action.
 
-A context-menu command, “Ask Job Tayari about this selection,” opens the side panel and inserts selected text into the prompt. Existing job detection, fit analysis, queueing, and approval-gated autofill remain available. Final application submission is not exposed by the extension.
+A context-menu command, “Ask Jobscout about this selection,” opens the side panel and inserts selected text into the prompt. Existing job detection, fit analysis, queueing, and approval-gated autofill remain available. Final application submission is not exposed by the extension.
 
 The workspace intentionally does not provide arbitrary shell execution, password or MFA entry, CAPTCHA bypass, unrestricted cookie manipulation, silent message sending, or automatic final submission. Native messaging remains limited to the typed methods documented in `native-host/policy.go`.
 
