@@ -79,6 +79,7 @@ func (r *profileFakeRows) Columns() []string {
 		"links", "created_at", "updated_at",
 		"transition_type", "current_title", "target_level", "current_industry",
 		"target_industry", "transferable_skills",
+		"target_role", "target_seniority", "target_geography",
 	}
 }
 func (r *profileFakeRows) Close() error { return nil }
@@ -107,6 +108,9 @@ func (r *profileFakeRows) Next(dest []driver.Value) error {
 	dest[17] = "Fintech"
 	dest[18] = "AI / Machine Learning"
 	dest[19] = "{Distributed Systems,High-Throughput APIs}"
+	dest[20] = "Staff Architect"
+	dest[21] = "Staff"
+	dest[22] = "Remote"
 	return nil
 }
 
@@ -163,7 +167,10 @@ func TestProfileCareerGoalRoundTrip(t *testing.T) {
 		"target_level":"Staff Architect",
 		"current_industry":"Fintech",
 		"target_industry":"AI / Machine Learning",
-		"transferable_skills":["Distributed Systems","High-Throughput APIs"]
+		"transferable_skills":["Distributed Systems","High-Throughput APIs"],
+		"target_role":"Staff Architect",
+		"target_seniority":"Staff",
+		"target_geography":"Remote"
 	}`)
 	w := httptest.NewRecorder()
 	server.Router.ServeHTTP(w, authReq(http.MethodPut, "/api/v1/profile", putBody))
@@ -218,6 +225,15 @@ func TestProfileCareerGoalRoundTrip(t *testing.T) {
 		t.Errorf("upsert transferable_skills arg (18th) = %#v, want %s", gotArgs[17].Value, wantSkills)
 	}
 
+	for i, want := range []string{"Staff Architect", "Staff", "Remote"} {
+		if gotArgs[18+i].Value != want {
+			t.Errorf("upsert target arg %d = %#v, want %s", 19+i, gotArgs[18+i].Value, want)
+		}
+	}
+
+	if got["target_geography"] != "Remote" {
+		t.Errorf("GET target_geography = %v, want Remote", got["target_geography"])
+	}
 	if got["transition_type"] != "cross_domain" {
 		t.Errorf("GET transition_type = %v, want cross_domain", got["transition_type"])
 	}

@@ -324,6 +324,7 @@ services:
       - ./volumes/db/init/69-20260920_close_credit_purchase_fulfillment.sql:/docker-entrypoint-initdb.d/migrations/zz-69-20260920_close_credit_purchase_fulfillment.sql:Z
       - ./volumes/db/init/82-20260912_browser_agent_run_type.sql:/docker-entrypoint-initdb.d/migrations/zz-82-20260912_browser_agent_run_type.sql:Z
       - ./volumes/db/init/83-20260915_01_candidate_learning_loop.sql:/docker-entrypoint-initdb.d/migrations/zz-83-20260915_01_candidate_learning_loop.sql:Z
+      - ./volumes/db/init/84-20261227_profile_targets.sql:/docker-entrypoint-initdb.d/migrations/zz-84-20261227_profile_targets.sql:Z
       - db-config:/etc/postgresql-custom
     healthcheck:
       test:
