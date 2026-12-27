@@ -4163,3 +4163,15 @@ source of truth for both paths.
 **Not verified.** No build or test run.
 
 **Reusable lesson.** A brand rename and an identifier rename are two different changes. Ship the first alone.
+
+## 2026-12-27 — Branch built and tested
+
+**What was done.** Installed the project's packages and ran the web, extension, Go and Python checks on the rename branch.
+
+**Root causes found.** The rename changed the robots.txt name while the crawler still sends `JobTayari/1.0`. The Go profile handlers used three fields that neither the model nor any migration had. `pnpm-lock.yaml` lacked two packages. The release check flagged a generated preview file.
+
+**Fix applied.** Restored the robots name, added the fields with a forward migration, refreshed the lockfile and exempted the generated file.
+
+**Still failing.** `security:scan` (dependency findings) and `extension:validate` (stale CSP expectation) fail on main too. Browser end-to-end tests and the Docker stack were not run.
+
+**Reusable lesson.** A name that another system matches on is an identifier, even when it looks like a brand.

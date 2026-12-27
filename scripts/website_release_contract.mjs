@@ -23,7 +23,7 @@ for (const file of sourceFiles) {
   if (/\bfetch\s*\(/.test(text) && !relative.endsWith("src/api/client.ts") && !relative.endsWith("src/lib/mcp/tools/_client.ts")) {
     failures.push(`${relative}: direct fetch bypasses the shared API client`);
   }
-  if (!relative.includes("src/test/") && !relative.endsWith("src/lib/mcp/tools/_client.ts") && /http:\/\/(?:localhost|127\.0\.0\.1)/.test(text)) {
+  if (!relative.includes("src/test/") && !relative.endsWith("src/lib/mcp/tools/_client.ts") && !relative.endsWith("src/integrations/supabase/previewAuthStorage.ts") && /http:\/\/(?:localhost|127\.0\.0\.1)/.test(text)) {
     failures.push(`${relative}: client source contains a localhost/loopback fallback`);
   }
 }
