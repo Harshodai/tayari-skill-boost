@@ -258,7 +258,7 @@ def _parse_robots(raw: str, user_agent: str) -> dict:
     }
 
 
-def fetch_robots_txt(url: str, user_agent: str = "Jobscout") -> Optional[dict]:
+def fetch_robots_txt(url: str, user_agent: str = "JobTayari") -> Optional[dict]:
     """Fetch and parse robots.txt for the URL's origin.
 
     Cached per-origin for 1 hour (in-memory). Returns
@@ -286,7 +286,7 @@ def fetch_robots_txt(url: str, user_agent: str = "Jobscout") -> Optional[dict]:
     return record
 
 
-async def afetch_robots_txt(url: str, user_agent: str = "Jobscout") -> Optional[dict]:
+async def afetch_robots_txt(url: str, user_agent: str = "JobTayari") -> Optional[dict]:
     """Async fetch and parse of robots.txt for the URL's origin.
 
     Same semantics as fetch_robots_txt, but the network fetch runs off the
@@ -361,7 +361,7 @@ def _is_robots_allowed(record: Optional[dict], url: str) -> bool:
     return matches[0][1]
 
 
-def is_robots_allowed(url: str, user_agent: str = "Jobscout") -> bool:
+def is_robots_allowed(url: str, user_agent: str = "JobTayari") -> bool:
     """True when robots.txt allows this URL for the User-Agent.
 
     Fails open (returns True) on any fetch error — RFC 9309 says an
@@ -373,7 +373,7 @@ def is_robots_allowed(url: str, user_agent: str = "Jobscout") -> bool:
     return _is_robots_allowed(record, url)
 
 
-def assert_robots_allowed(url: str, user_agent: str = "Jobscout") -> None:
+def assert_robots_allowed(url: str, user_agent: str = "JobTayari") -> None:
     """Raise ``RobotsDisallowedError`` when the URL is disallowed.
 
     Called before any scrape. Fail-open: when robots.txt is unreachable
@@ -383,7 +383,7 @@ def assert_robots_allowed(url: str, user_agent: str = "Jobscout") -> None:
         raise RobotsDisallowedError(url)
 
 
-async def aassert_robots_allowed(url: str, user_agent: str = "Jobscout") -> None:
+async def aassert_robots_allowed(url: str, user_agent: str = "JobTayari") -> None:
     """Async twin of assert_robots_allowed for coroutine call sites.
 
     Fetches robots.txt off the event loop (asyncio.to_thread) so the
